@@ -860,6 +860,64 @@ flowchart LR
         </div>
       </div>
 
+      <!-- PARAMETER LEGEND: WHERE TP, TN, FP, FN, G, T, x COME FROM -->
+      <div class="card doc-section">
+        <div class="card-header">
+          <h2>Parameter Guide: Where TP, TN, FP, FN, G &amp; T Come From</h2>
+        </div>
+        <p><strong>Where do the numbers come from?</strong> After Data Cleaning, the dataset is split <strong>80% Training / 20% Testing</strong>. Random Forest learns only from the 80% Training Set. We then hide the real answers of the 20% Test Set (45,077 or 60,000 unseen graduates), run predictions, and compare each prediction against the actual historical outcome using <code>confusion_matrix(y_test, y_pred)</code>.</p>
+        <div style="overflow-x:auto;">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>Symbol</th>
+                <th>Full Name</th>
+                <th>Meaning in Graduate Employability</th>
+                <th>Impact on University Career Support</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>TP</strong></td>
+                <td>True Positive</td>
+                <td>Predicted <strong>Employed (1)</strong> &amp; Actually <strong>Employed (1)</strong></td>
+                <td><strong>Correct:</strong> Accurately identifies job-ready graduates.</td>
+              </tr>
+              <tr>
+                <td><strong>TN</strong></td>
+                <td>True Negative</td>
+                <td>Predicted <strong>Unemployed (0)</strong> &amp; Actually <strong>Unemployed (0)</strong></td>
+                <td><strong>Correct:</strong> Successfully flags at-risk students for early career counseling.</td>
+              </tr>
+              <tr>
+                <td><strong>FP</strong></td>
+                <td>False Positive</td>
+                <td>Predicted <strong>Employed (1)</strong>, Actually <strong>Unemployed (0)</strong></td>
+                <td><strong>False Alarm:</strong> An at-risk student is missed (Evaluator 1 makes only 13 of these out of 45,077!).</td>
+              </tr>
+              <tr>
+                <td><strong>FN</strong></td>
+                <td>False Negative</td>
+                <td>Predicted <strong>Unemployed (0)</strong>, Actually <strong>Employed (1)</strong></td>
+                <td><strong>Over-Cautious:</strong> Safer error — the university provides extra counseling to a student who still gets hired.</td>
+              </tr>
+              <tr>
+                <td><strong>G, p</strong></td>
+                <td>Gini Impurity &amp; Class Proportions</td>
+                <td><code>p<sub>Employed</sub></code> &amp; <code>p<sub>Unemployed</sub></code> are class ratios inside a tree node.</td>
+                <td><code>G = 0</code> means a 100% pure split. Trees choose feature thresholds that minimize <code>G</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>T, x, P<sub>t</sub></strong></td>
+                <td>Trees, Profile Vector &amp; Tree Probability</td>
+                <td><code>T</code> = total Decision Trees (<code>n_estimators</code>); <code>x</code> = graduate input features; <code>P<sub>t</sub></code> = tree <em>t</em>'s probability.</td>
+                <td>Averaging all <code>T</code> trees reduces overfitting and stabilizes predictions.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- CORE RANDOM FOREST FORMULAS (SHARED) -->
       <div class="card doc-section">
         <div class="card-header">
