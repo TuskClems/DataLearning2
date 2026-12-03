@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Graduate Employability Prediction System — Random Forest</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
   <style>
     :root {
       --primary: #1e3a8a;
@@ -285,6 +286,78 @@
       font-family: 'Segoe UI', system-ui, sans-serif;
       font-size: 0.95rem;
     }
+
+    /* Flowchart & IPO Diagram Styles */
+    .diagram-stage {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
+    .ipo-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 14px;
+      align-items: stretch;
+      margin-top: 8px;
+    }
+    @media (max-width: 900px) {
+      .ipo-grid { grid-template-columns: 1fr; }
+      .ipo-arrow { transform: rotate(90deg); justify-self: center; }
+    }
+    .ipo-col {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+    .ipo-col.in { border-color: #3182ce; }
+    .ipo-col.proc { border-color: #2f855a; }
+    .ipo-col.out { border-color: #b7791f; }
+    .ipo-head {
+      padding: 12px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+    }
+    .ipo-col.in .ipo-head { background: #ebf8ff; color: #1a365d; }
+    .ipo-col.proc .ipo-head { background: #f0fff4; color: #22543d; }
+    .ipo-col.out .ipo-head { background: #fffbeb; color: #744210; }
+    .ipo-body { padding: 16px; font-size: 0.86rem; color: #1e293b; }
+    .ipo-body ul { margin-left: 18px; margin-top: 6px; margin-bottom: 10px; }
+    .ipo-arrow {
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; font-weight: 900; color: #334155;
+    }
+    .ipo-feedback {
+      margin-top: 16px;
+      padding: 10px 16px;
+      border: 2px dashed #64748b;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #475569;
+      background: #f8fafc;
+    }
+    .dl-link {
+      display: inline-block;
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .dl-link:hover { background: #dbeafe; }
     footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 12px 0 28px; }
   </style>
 </head>
@@ -306,6 +379,7 @@
     <div class="nav-inner">
       <button class="tab-btn active" id="tab-predict-btn" onclick="switchTab('predict')">Live Employability Predictor</button>
       <button class="tab-btn" id="tab-analytics-btn" onclick="switchTab('analytics')">Data Cleaning &amp; Model Analytics</button>
+      <button class="tab-btn" id="tab-flowchart-btn" onclick="switchTab('flowchart')">Flowchart &amp; Architecture</button>
       <button class="tab-btn" id="tab-formulas-btn" onclick="switchTab('formulas')">Formulas &amp; Math (2 Evaluators)</button>
       <button class="tab-btn" id="tab-docs-btn" onclick="switchTab('docs')">Documentation &amp; Sources</button>
     </div>
@@ -494,7 +568,174 @@
       </div>
     </section>
 
-    <!-- TAB 3: FORMULAS & MATH (2 EVALUATORS) -->
+    <!-- TAB 3: FLOWCHART & ARCHITECTURE -->
+    <section id="tab-flowchart" class="tab-panel">
+      <div class="card doc-section">
+        <div class="card-header">
+          <h2>System Diagrams (Clean Interactive View)</h2>
+          <a class="dl-link" href="https://github.com/TuskClems/DataLearning2/blob/main/Graduate_Employability_System_Flowchart.drawio" target="_blank" rel="noopener">Open Editable .drawio File on GitHub &rarr;</a>
+        </div>
+
+        <div class="formula-subtabs">
+          <button class="fsub-btn active" id="dsub-flow" onclick="switchDiagram('flow')">1. System Flowchart (With Data Cleaning)</button>
+          <button class="fsub-btn" id="dsub-arch" onclick="switchDiagram('arch')">2. System Architecture (Figure 4)</button>
+          <button class="fsub-btn" id="dsub-ipo" onclick="switchDiagram('ipo')">3. Conceptual Framework (IPO Model)</button>
+        </div>
+
+        <!-- Diagram 1: System Flowchart -->
+        <div id="diag-panel-flow" class="diagram-stage">
+          <pre class="mermaid" id="mermaid-flow">
+flowchart TD
+    Start(["Start"]) --> Input[/"Phase 1: Collect Raw Kaggle Dataset<br/>dataset.csv (300,000 Rows, 15 Columns)"/]
+
+    subgraph P2 ["PHASE 2: DATA CLEANING & PREPROCESSING"]
+        Inspect["1. Initial Data Inspection & Schema Validation"]
+        DecDup{"Duplicates or<br/>Leakage Columns?"}
+        RemDup["Remove 3 Duplicates &<br/>Drop Post-Outcome 'Salary'"]
+        CheckMiss["2. Missing & Null Value Inspection"]
+        DecMiss{"High-Null Columns<br/>or Missing Values?"}
+        DropNull["Drop 'Job_Sector' (47.8% Null / 143,353)<br/>& Impute Remaining Nulls"]
+        Outlier["3. Outlier Capping & Target Standardization<br/>Cap 5,607 GPAs > 4.0 to 4.00<br/>Binary Target: Employed (1) vs. Unemployed (0)"]
+        Encode["4. Feature Encoding<br/>Ordinal (Education, Language, Ranking)<br/>Binary (Internship) & One-Hot (Field of Study)"]
+
+        Inspect --> DecDup
+        DecDup -- "Yes" --> RemDup --> CheckMiss
+        DecDup -- "No" --> CheckMiss
+        CheckMiss --> DecMiss
+        DecMiss -- "Yes" --> DropNull --> Outlier
+        DecMiss -- "No" --> Outlier
+        Outlier --> Encode
+    end
+
+    Input --> Inspect
+
+    subgraph P3 ["PHASE 3: RANDOM FOREST MODELING & EVALUATION"]
+        Split["Stratified 80/20 Split<br/>Filtered: 180,305 Train / 45,077 Test<br/>Full-Cohort: 239,997 Train / 60,000 Test"]
+        Train["Train Random Forest Classifier<br/>(Bootstrap Aggregation + Gini Impurity Splits)"]
+        Eval["Evaluate on Unseen Test Set<br/>Accuracy (90.48% / 85.80%), Precision, Recall, F1"]
+        DecAcc{"Accuracy >= 80%<br/>Acceptable?"}
+        Tune["Tune Hyperparameters<br/>(n_estimators, max_depth, min_samples_leaf)"]
+
+        Split --> Train --> Eval --> DecAcc
+        DecAcc -- "No" --> Tune --> Train
+    end
+
+    Encode --> Split
+
+    subgraph P4 ["PHASE 4: PREDICTION & CAREER SUPPORT OUTPUT"]
+        Feat["Extract Key Employability Factors<br/>(Random Forest Feature Importance)"]
+        Out[/"Output Binary Classification:<br/>Employed (1) vs. Unemployed (0)<br/>+ Targeted Career Counseling Insights"/]
+        Feat --> Out
+    end
+
+    DecAcc -- "Yes" --> Feat
+    Out --> EndNode(["End"])
+
+    style Start fill:#1e3a8a,stroke:#1e3a8a,color:#fff
+    style EndNode fill:#1e3a8a,stroke:#1e3a8a,color:#fff
+    style Input fill:#ebf8ff,stroke:#3182ce,color:#1a365d
+    style Out fill:#ebf8ff,stroke:#3182ce,color:#1a365d
+    style DecDup fill:#fefcbf,stroke:#d69e2e,color:#744210
+    style DecMiss fill:#fefcbf,stroke:#d69e2e,color:#744210
+    style DecAcc fill:#fefcbf,stroke:#d69e2e,color:#744210
+    style Train fill:#c6f6d5,stroke:#2f855a,color:#22543d
+    style Encode fill:#e6fffa,stroke:#319795,color:#234e52
+          </pre>
+        </div>
+
+        <!-- Diagram 2: System Architecture -->
+        <div id="diag-panel-arch" class="diagram-stage" style="display:none;">
+          <pre class="mermaid" id="mermaid-arch">
+flowchart LR
+    subgraph L1 ["PRESENTATION LAYER"]
+        User["University Career Counselors,<br/>Admins & Graduating Students<br/>(Web Browser)"]
+        CDN["GitHub Pages HTTPS Hosting<br/>tuskclems.github.io/DataLearning2"]
+        CDN -. "Serves Static App" .-> User
+    end
+
+    subgraph L2 ["WEB APPLICATION & VALIDATION LAYER"]
+        Form["1. Interactive Input Form<br/>+ Strict Validation & Error Handling<br/>(GPA 0-4, Age 18-55, Years 0-15)"]
+        Prep["2. Real-Time Feature Encoder<br/>Ordinal, Binary & One-Hot Vector x"]
+        Dash["3. Prediction & Analytics Dashboard<br/>Probability Bars, Risk Level,<br/>Career Advice & Math Evaluators"]
+        Form --> Prep
+    end
+
+    subgraph L3 ["ML ENGINE & DATA LAYER"]
+        DB[("300K Kaggle Dataset<br/>dataset.csv")]
+        TrainNB["Offline Training Pipeline<br/>Python.ipynb + Scikit-Learn<br/>(RF vs. Logistic Reg. Baseline)"]
+        Model["Serialized Random Forest<br/>rf_browser_models.json<br/>(Decision Tree Ensembles)"]
+        DB --> TrainNB --> Model
+    end
+
+    User -- "Enters Profile" --> Form
+    Prep -- "Feature Vector x" --> Model
+    Model -- "Employed / Unemployed + Prob %" --> Dash
+    Dash -- "Displays Results" --> User
+
+    style User fill:#ebf8ff,stroke:#3182ce,color:#1a365d
+    style Form fill:#f0fff4,stroke:#2f855a,color:#22543d
+    style Prep fill:#c6f6d5,stroke:#2f855a,color:#22543d
+    style Dash fill:#f0fff4,stroke:#2f855a,color:#22543d
+    style TrainNB fill:#fefcbf,stroke:#b7791f,color:#744210
+    style Model fill:#fed7d7,stroke:#c53030,color:#742a2a
+          </pre>
+        </div>
+
+        <!-- Diagram 3: IPO Conceptual Framework -->
+        <div id="diag-panel-ipo" style="display:none;">
+          <div class="ipo-grid">
+            <div class="ipo-col in">
+              <div class="ipo-head">INPUT</div>
+              <div class="ipo-body">
+                <strong>Historical Graduate Dataset (300,000 Rows):</strong>
+                <ul>
+                  <li><strong>Academic Performance:</strong> Cumulative GPA (0.00–4.00), University Ranking</li>
+                  <li><strong>Skills Profile:</strong> Language &amp; Communication Proficiency</li>
+                  <li><strong>Practical Experience:</strong> Internship Experience (Yes/No), Years Since Graduation</li>
+                  <li><strong>Academic Background:</strong> Education Level, Field of Study / Degree</li>
+                  <li><strong>Observed Target (y):</strong> Employment Status (Employed vs. Unemployed)</li>
+                </ul>
+              </div>
+            </div>
+            <div class="ipo-arrow">&rarr;</div>
+            <div class="ipo-col proc">
+              <div class="ipo-head">PROCESS</div>
+              <div class="ipo-body">
+                <strong>1. Data Cleaning &amp; Preprocessing:</strong>
+                <ul>
+                  <li>Remove 3 duplicate records</li>
+                  <li>Drop high-null <code>Job_Sector</code> (47.8%) &amp; leakage <code>Salary</code></li>
+                  <li>Cap 5,607 GPA outliers (&gt;4.0) to 4.00</li>
+                  <li>Ordinal &amp; One-Hot Encoding</li>
+                </ul>
+                <strong>2. Random Forest Classification:</strong>
+                <ul>
+                  <li>Stratified 80% Train / 20% Test Split</li>
+                  <li>Bootstrap Aggregation + Gini Impurity Splits</li>
+                  <li>Evaluated vs. Logistic Regression Baseline</li>
+                </ul>
+              </div>
+            </div>
+            <div class="ipo-arrow">&rarr;</div>
+            <div class="ipo-col out">
+              <div class="ipo-head">OUTPUT</div>
+              <div class="ipo-body">
+                <strong>Graduate Employability Prediction System:</strong>
+                <ul>
+                  <li><strong>Binary Classification:</strong> Employed (1) vs. Unemployed (0) with Probability %</li>
+                  <li><strong>Performance:</strong> 90.48% Filtered / 85.80% Full-Cohort Accuracy</li>
+                  <li><strong>Feature Importance:</strong> Ranked employability drivers</li>
+                  <li><strong>University Decision Support:</strong> Early at-risk intervention, targeted career counseling &amp; curriculum refinement</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="ipo-feedback">&larr; Feedback Loop: Continuous Model Retraining with New Tracer Studies &amp; Curriculum Refinement &larr;</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FORMULAS & MATH (2 EVALUATORS) -->
     <section id="tab-formulas" class="tab-panel">
       <div class="formula-subtabs">
         <button class="fsub-btn active" id="fsub-filtered" onclick="switchFormulaEval('filtered')">Evaluator 1: Filtered Job-Market Model (90.48% Acc — 45,077 Test)</button>
@@ -758,11 +999,32 @@
       document.getElementById("eval-panel-unfiltered").style.display = mode === "unfiltered" ? "block" : "none";
     }
 
+    mermaid.initialize({ startOnLoad: false, theme: "default", securityLevel: "loose" });
+    const renderedMermaid = { flow: false, arch: false };
+
+    async function renderMermaidIfNeeded(which) {
+      if (renderedMermaid[which]) return;
+      const el = document.getElementById("mermaid-" + which);
+      if (el) {
+        await mermaid.run({ nodes: [el] });
+        renderedMermaid[which] = true;
+      }
+    }
+
+    function switchDiagram(which) {
+      ["flow", "arch", "ipo"].forEach(d => {
+        document.getElementById(`dsub-${d}`).classList.toggle("active", d === which);
+        document.getElementById(`diag-panel-${d}`).style.display = d === which ? (d === "ipo" ? "block" : "flex") : "none";
+      });
+      if (which === "flow" || which === "arch") renderMermaidIfNeeded(which);
+    }
+
     function switchTab(tab) {
-      ["predict", "analytics", "formulas", "docs"].forEach(t => {
+      ["predict", "analytics", "flowchart", "formulas", "docs"].forEach(t => {
         document.getElementById(`tab-${t}-btn`).classList.toggle("active", t === tab);
         document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
       });
+      if (tab === "flowchart") renderMermaidIfNeeded("flow");
     }
 
     function renderInfo() {
