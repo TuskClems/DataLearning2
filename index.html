@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Graduate Employability Prediction System — Random Forest</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 22px 28px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { font-size: 0.88rem; color: #cbd5e1; margin-top: 2px; }
+
+    .mode-switcher {
+      display: flex;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
+
+    .nav-bar { background: #fff; border-bottom: 1px solid var(--border); }
+    .nav-inner { max-width: 1240px; margin: 0 auto; display: flex; gap: 24px; padding: 0 28px; flex-wrap: wrap; }
+    .tab-btn {
+      background: none; border: none; padding: 14px 4px;
+      font-size: 0.95rem; font-weight: 600; color: var(--muted);
+      cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s;
+    }
+    .tab-btn.active { color: var(--primary-light); border-bottom-color: var(--primary-light); }
+
+    .container { max-width: 1240px; margin: 24px auto; padding: 0 24px 48px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    .predictor-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .predictor-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 22px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 10px;
+      margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .card-header h2 { font-size: 1.12rem; color: var(--text); }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; }
+    .preset-btn {
+      font-size: 0.78rem; font-weight: 600; padding: 5px 10px;
+      border-radius: 6px; border: 1px solid var(--border);
+      background: #f8fafc; color: var(--text); cursor: pointer;
+    }
+    .preset-btn:hover { background: #e2e8f0; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.82rem; font-weight: 600; color: #334155; }
+    .field input, .field select {
+      padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 0.9rem; background: #fff; color: var(--text);
+    }
+    .field input:focus, .field select:focus {
+      outline: none; border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .field input.invalid { border-color: #dc2626; background: #fef2f2; }
+
+    .error-banner {
+      display: none;
+      background: #fee2e2;
+      border: 1px solid #f87171;
+      border-left: 4px solid #dc2626;
+      color: #991b1b;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+    }
+    .error-banner ul { margin-left: 18px; margin-top: 4px; }
+
+    .submit-btn {
+      margin-top: 20px; width: 100%; padding: 13px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, #1d4ed8, #1e3a8a); color: #fff;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 4px 10px rgba(30, 58, 138, 0.25);
+    }
+    .submit-btn:hover { opacity: 0.95; }
+
+    .result-banner { padding: 18px; border-radius: 12px; text-align: center; margin-bottom: 18px; }
+    .result-banner.employed { background: var(--success-bg); border: 1px solid #86efac; color: var(--success); }
+    .result-banner.unemployed { background: var(--danger-bg); border: 1px solid #fca5a5; color: var(--danger); }
+    .result-banner .pred-label { font-size: 0.78rem; text-transform: uppercase; font-weight: 700; opacity: 0.85; }
+    .result-banner .pred-title { font-size: 1.65rem; font-weight: 800; margin: 4px 0; }
+    .risk-pill {
+      display: inline-block; margin-top: 6px; padding: 4px 12px;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: rgba(255,255,255,0.75);
+    }
+
+    .prob-block { margin-bottom: 16px; }
+    .prob-row { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; margin-bottom: 5px; }
+    .bar-track { height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill-emp { height: 100%; background: linear-gradient(90deg, #16a34a, #22c55e); transition: width 0.35s ease; }
+    .bar-fill-unemp { height: 100%; background: linear-gradient(90deg, #dc2626, #ef4444); transition: width 0.35s ease; }
+
+    .recs-title { font-size: 0.92rem; font-weight: 700; margin: 18px 0 10px; color: var(--primary); }
+    .recs-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .recs-list li {
+      background: #f8fafc; border-left: 4px solid var(--primary-light);
+      padding: 10px 12px; border-radius: 0 8px 8px 0; font-size: 0.86rem; color: #334155;
+    }
+
+    .analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 22px; }
+    @media (max-width: 900px) { .analytics-grid { grid-template-columns: 1fr; } }
+
+    .step-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .step-list li { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 0.88rem; }
+
+    .feat-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 0.85rem; }
+    .feat-name { width: 210px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .feat-bar-wrap { flex: 1; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .feat-bar { height: 100%; background: var(--primary-light); border-radius: 999px; }
+    .feat-val { width: 52px; text-align: right; font-weight: 700; color: var(--primary); }
+
+    .chart-img { width: 100%; border-radius: 10px; border: 1px solid var(--border); display: block; }
+    .engine-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 999px; background: #dbeafe; color: #1e40af;
+    }
+
+    .doc-section { margin-bottom: 22px; }
+    .doc-section p { font-size: 0.9rem; color: #334155; margin-bottom: 10px; }
+    .doc-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 8px; }
+    .doc-table th, .doc-table td {
+      border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top;
+    }
+    .doc-table th { background: #f8fafc; color: var(--primary); font-weight: 700; }
+    .doc-table a { color: var(--primary-light); font-weight: 600; text-decoration: none; }
+    .doc-table a:hover { text-decoration: underline; }
+    .badge-kaggle { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; background: #e0f2fe; color: #0369a1; }
+    .ethics-box {
+      background: #eff6ff; border-left: 4px solid var(--primary-light);
+      padding: 14px 16px; border-radius: 0 10px 10px 0; font-size: 0.88rem; color: #1e3a8a;
+    }
+
+    /* Formula Tab Styles */
+    .formula-subtabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .fsub-btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .fsub-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .formula-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .formula-card h4 { font-size: 0.95rem; color: var(--primary); margin-bottom: 8px; }
+    .formula-card p { font-size: 0.84rem; color: #475569; margin-bottom: 10px; }
+    .math-box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+      font-size: 1.02rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+    }
+    .frac .num { border-bottom: 1.5px solid #0f172a; padding: 0 6px 2px; font-size: 0.94rem; }
+    .frac .den { padding: 2px 6px 0; font-size: 0.94rem; }
+    .math-result {
+      font-weight: 800;
+      color: var(--success);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 0.95rem;
+    }
+    footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 12px 0 28px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Graduate Employability Prediction System</h1>
+        <p>Random Forest Binary Classification (300,000-Row Kaggle Dataset) &amp; Data Cleaning Pipeline</p>
+      </div>
+      <div class="mode-switcher" role="group" aria-label="Model Mode Selector">
+        <button class="mode-btn active" id="btn-filtered" onclick="switchMode('filtered')">1. Filtered Job-Market (90.48% Acc)</button>
+        <button class="mode-btn" id="btn-unfiltered" onclick="switchMode('unfiltered')">2. Full-Cohort Model (85.80% Acc)</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-bar">
+    <div class="nav-inner">
+      <button class="tab-btn active" id="tab-predict-btn" onclick="switchTab('predict')">Live Employability Predictor</button>
+      <button class="tab-btn" id="tab-analytics-btn" onclick="switchTab('analytics')">Data Cleaning &amp; Model Analytics</button>
+      <button class="tab-btn" id="tab-formulas-btn" onclick="switchTab('formulas')">Formulas &amp; Math (2 Evaluators)</button>
+      <button class="tab-btn" id="tab-docs-btn" onclick="switchTab('docs')">Documentation &amp; Sources</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Kaggle Dataset Size</div>
+        <div class="kpi-value" id="kpi-rows">300,000</div>
+        <div class="kpi-sub" id="kpi-file">dataset.csv (Employed vs. Unemployed)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Cleaned Records</div>
+        <div class="kpi-value" id="kpi-clean">225,382</div>
+        <div class="kpi-sub" id="kpi-split">180,305 Train / 45,077 Test</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">RF Test Accuracy</div>
+        <div class="kpi-value" id="kpi-acc">90.48%</div>
+        <div class="kpi-sub" id="kpi-f1">Precision / Recall / F1</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Evaluation Mode</div>
+        <div class="kpi-value" id="kpi-mode-short">Filtered Binary</div>
+        <div class="kpi-sub" id="kpi-feats">12 Encoded Features</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: LIVE PREDICTOR -->
+    <section id="tab-predict" class="tab-panel active">
+      <div class="predictor-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="form-title">Graduate Profile Input (Filtered Job-Market Model)</h2>
+            <div class="presets">
+              <button type="button" class="preset-btn" onclick="applyPreset('strong')">Strong Graduate</button>
+              <button type="button" class="preset-btn" onclick="applyPreset('average')">Average Graduate</button>
+              <button type="button" class="preset-btn" onclick="applyPreset('risk')">At-Risk Graduate</button>
+            </div>
+          </div>
+
+          <div id="validation-error" class="error-banner" role="alert"></div>
+          <form id="form-kaggle" novalidate onsubmit="submitPrediction(event)">
+            <div class="form-grid">
+              <div class="field">
+                <label>GPA (0.00 – 4.00)</label>
+                <input type="number" step="0.01" min="0.0" max="4.0" name="GPA" value="3.55" required />
+              </div>
+              <div class="field">
+                <label>Education Level</label>
+                <select name="Education_Level">
+                  <option>Diploma</option>
+                  <option selected>Bachelor's</option>
+                  <option>Master's</option>
+                  <option>PhD</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Language / Communication Proficiency</label>
+                <select name="Language_Proficiency">
+                  <option>Basic</option>
+                  <option>Intermediate</option>
+                  <option selected>Advanced</option>
+                  <option>Fluent</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Internship Experience</label>
+                <select name="Internship_Experience">
+                  <option selected>Yes</option>
+                  <option>No</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Field of Study / Degree</label>
+                <select name="Field_of_Study">
+                  <option selected>IT</option>
+                  <option>Engineering</option>
+                  <option>Business</option>
+                  <option>Health</option>
+                  <option>Arts</option>
+                  <option>Social Sciences</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>University Ranking</label>
+                <select name="University_Ranking">
+                  <option>High</option>
+                  <option selected>Medium</option>
+                  <option>Low</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Years Since Graduation (0–15)</label>
+                <input type="number" min="0" max="15" name="Years_Since_Graduation" value="2" required />
+              </div>
+              <div class="field">
+                <label>Age (18–55)</label>
+                <input type="number" min="18" max="55" name="Age" value="24" required />
+              </div>
+            </div>
+            <button type="submit" class="submit-btn">Predict Employability (Random Forest)</button>
+          </form>
+        </div>
+
+        <!-- Output Result Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Prediction &amp; Career Support Output</h2>
+            <span class="engine-badge" id="engine-badge">Filtered RF (90.48%)</span>
+          </div>
+
+          <div id="result-content">
+            <div id="result-banner" class="result-banner employed">
+              <div class="pred-label">Random Forest Classification</div>
+              <div class="pred-title" id="res-title">Loading Model...</div>
+              <span class="risk-pill" id="res-risk">--</span>
+            </div>
+
+            <div class="prob-block">
+              <div class="prob-row">
+                <span>Probability of Employment (1)</span>
+                <span id="prob-emp-txt">0%</span>
+              </div>
+              <div class="bar-track">
+                <div id="prob-emp-bar" class="bar-fill-emp" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="prob-block">
+              <div class="prob-row">
+                <span id="unemp-label-txt">Probability of Unemployment (0)</span>
+                <span id="prob-unemp-txt">0%</span>
+              </div>
+              <div class="bar-track">
+                <div id="prob-unemp-bar" class="bar-fill-unemp" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="recs-title">Targeted University Career Counseling &amp; Interventions</div>
+            <ul id="recs-list" class="recs-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DATA CLEANING & ANALYTICS -->
+    <section id="tab-analytics" class="tab-panel">
+      <div class="analytics-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2>Phase 2: Data Cleaning &amp; Preprocessing Steps</h2>
+          </div>
+          <ul id="cleaning-steps" class="step-list"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Phase 4: Top Employability Factors (Feature Importance)</h2>
+          </div>
+          <div id="feature-bars"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:22px;">
+        <div class="card-header">
+          <h2 id="chart-heading">Model Evaluation Charts (Feature Importance &amp; Confusion Matrix)</h2>
+        </div>
+        <img id="analytics-chart" class="chart-img" src="300k_random_forest_charts.png" alt="Random Forest Evaluation Charts" />
+      </div>
+
+      <div class="card" style="margin-bottom:22px;">
+        <div class="card-header">
+          <h2>Per-Class Metrics &amp; Baseline Comparison (Random Forest 90.35% vs. Logistic Regression 85.42%)</h2>
+        </div>
+        <img class="chart-img" src="pit_classification_metrics.png" alt="Per-Class Classification Metrics and Baseline Comparison" />
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Learning Curve (Training vs. Cross-Validation Accuracy)</h2>
+        </div>
+        <img class="chart-img" src="pit_learning_curve.png" alt="Random Forest Learning Curve" />
+      </div>
+    </section>
+
+    <!-- TAB 3: FORMULAS & MATH (2 EVALUATORS) -->
+    <section id="tab-formulas" class="tab-panel">
+      <div class="formula-subtabs">
+        <button class="fsub-btn active" id="fsub-filtered" onclick="switchFormulaEval('filtered')">Evaluator 1: Filtered Job-Market Model (90.48% Acc — 45,077 Test)</button>
+        <button class="fsub-btn" id="fsub-unfiltered" onclick="switchFormulaEval('unfiltered')">Evaluator 2: Full-Cohort Model / Teammate Notebook (85.80% Acc — 60,000 Test)</button>
+      </div>
+
+      <!-- EVALUATOR 1: FILTERED (90.48%) -->
+      <div id="eval-panel-filtered">
+        <div class="card doc-section">
+          <div class="card-header">
+            <h2>Evaluator 1 — Filtered Job-Market Confusion Matrix (45,077 Unseen Graduates)</h2>
+          </div>
+          <p>Excludes <code>Continuing Education</code> (74,615 grad-school rows) so the classifier strictly evaluates active job-seekers: <strong>Employed (1)</strong> vs. <strong>Unemployed (0)</strong>.</p>
+          <div style="overflow-x:auto;">
+            <table class="doc-table">
+              <thead>
+                <tr><th>Actual &darr; / Predicted &rarr;</th><th>Predicted Unemployed (0)</th><th>Predicted Employed (1)</th><th>Row Total</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Actual Unemployed (0)</strong></td>
+                  <td style="background:#dcfce7;"><strong>TN = 13,735</strong> (30.5%)</td>
+                  <td style="background:#fee2e2;"><strong>FP = 13</strong> (0.03%)</td>
+                  <td><strong>13,748</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Actual Employed (1)</strong></td>
+                  <td style="background:#fee2e2;"><strong>FN = 4,278</strong> (9.5%)</td>
+                  <td style="background:#dcfce7;"><strong>TP = 27,051</strong> (60.0%)</td>
+                  <td><strong>31,329</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card doc-section">
+          <div class="card-header">
+            <h2>Evaluator 1 — Step-by-Step Metric Solutions (90.48% Accuracy)</h2>
+          </div>
+          <div class="formula-grid">
+            <div class="formula-card">
+              <h4>Accuracy</h4>
+              <div class="math-box"><span>Accuracy =</span><span class="frac"><span class="num">TP + TN</span><span class="den">TP + TN + FP + FN</span></span></div>
+              <div class="math-box"><span>=</span><span class="frac"><span class="num">27,051 + 13,735</span><span class="den">45,077</span></span><span>=</span><span class="frac"><span class="num">40,786</span><span class="den">45,077</span></span><span class="math-result">= 90.48%</span></div>
+            </div>
+            <div class="formula-card">
+              <h4>Precision</h4>
+              <div class="math-box"><span>Precision =</span><span class="frac"><span class="num">TP</span><span class="den">TP + FP</span></span></div>
+              <div class="math-box"><span>=</span><span class="frac"><span class="num">27,051</span><span class="den">27,051 + 13</span></span><span>=</span><span class="frac"><span class="num">27,051</span><span class="den">27,064</span></span><span class="math-result">= 99.95%</span></div>
+            </div>
+            <div class="formula-card">
+              <h4>Recall</h4>
+              <div class="math-box"><span>Recall =</span><span class="frac"><span class="num">TP</span><span class="den">TP + FN</span></span></div>
+              <div class="math-box"><span>=</span><span class="frac"><span class="num">27,051</span><span class="den">27,051 + 4,278</span></span><span>=</span><span class="frac"><span class="num">27,051</span><span class="den">31,329</span></span><span class="math-result">= 86.34%</span></div>
+            </div>
+            <div class="formula-card">
+              <h4>F1-Score</h4>
+              <div class="math-box"><span>F1 = 2 &times;</span><span class="frac"><span class="num">Precision &times; Recall</span><span class="den">Precision + Recall</span></span></div>
+              <div class="math-box"><span>= 2 &times;</span><span class="frac"><span class="num">0.9995 &times; 0.8634</span><span class="den">0.9995 + 0.8634</span></span><span class="math-result">= 92.65%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EVALUATOR 2: FULL-COHORT / TEAMMATE NOTEBOOK (85.80%) -->
+      <div id="eval-panel-unfiltered" style="display:none;">
+        <div class="card doc-section">
+          <div class="card-header">
+            <h2>Evaluator 2 — Full-Cohort Confusion Matrix (60,000 Unseen Graduates)</h2>
+          </div>
+          <p>Retains all <strong>299,997</strong> deduplicated records by grouping <code>Continuing Education</code> together with <code>Unemployed</code> as <strong>Not Currently Employed (0)</strong> vs. <strong>Employed (1)</strong> (matching teammate's <code>Python.ipynb</code>).</p>
+          <div style="overflow-x:auto;">
+            <table class="doc-table">
+              <thead>
+                <tr><th>Actual &darr; / Predicted &rarr;</th><th>Predicted Not Employed (0)</th><th>Predicted Employed (1)</th><th>Row Total</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Actual Not Employed (0)</strong></td>
+                  <td style="background:#dcfce7;"><strong>TN = 24,386</strong> (40.6%)</td>
+                  <td style="background:#fee2e2;"><strong>FP = 4,285</strong> (7.1%)</td>
+                  <td><strong>28,671</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Actual Employed (1)</strong></td>
+                  <td style="background:#fee2e2;"><strong>FN = 4,233</strong> (7.1%)</td>
+                  <td style="background:#dcfce7;"><strong>TP = 27,096</strong> (45.2%)</td>
+                  <td><strong>31,329</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card doc-section">
+          <div class="card-header">
+            <h2>Evaluator 2 — Step-by-Step Metric Solutions (85.80% Accuracy)</h2>
+          </div>
+          <div class="formula-grid">
+            <div class="formula-card">
+              <h4>Accuracy</h4>
+              <div class="math-box"><span>Accuracy =</span><span class="frac"><span class="num">TP + TN</span><span class="den">TP + TN + FP + FN</span></span></div>
+              <div class="math-box"><span>=</span><span class="frac"><span class="num">27,096 + 24,386</span><span class="den">60,000</span></span><span>=</span><span class="frac"><span class="num">51,482</span><span class="den">60,000</span></span><span class="math-result">= 85.80%</span></div>
+            </div>
+            <div class="formula-card">
+              <h4>Precision</h4>
+              <div class="math-box"><span>Precision =</span><span class="frac"><span class="num">TP</span><span class="den">TP + FP</span></span></div>
+              <div class="math-box"><span>=</span><span class="frac"><span class="num">27,096</span><span class="den">27,096 + 4,285</span></span><span>=</span><span class="frac"><span class="num">27,096</span><span class="den">31,381</span></span><span class="math-result">= 86.35%</span></div>
+            </div>
+            <div class="formula-card">
+              <h4>Recall</h4>
+              <div class="math-box"><span>Recall =</span><span class="frac"><span class="num">TP</span><span class="den">TP + FN</span></span></div>
+              <div class="math-box"><span>=</span><span class="frac"><span class="num">27,096</span><span class="den">27,096 + 4,233</span></span><span>=</span><span class="frac"><span class="num">27,096</span><span class="den">31,329</span></span><span class="math-result">= 86.49%</span></div>
+            </div>
+            <div class="formula-card">
+              <h4>F1-Score</h4>
+              <div class="math-box"><span>F1 = 2 &times;</span><span class="frac"><span class="num">Precision &times; Recall</span><span class="den">Precision + Recall</span></span></div>
+              <div class="math-box"><span>= 2 &times;</span><span class="frac"><span class="num">0.8635 &times; 0.8649</span><span class="den">0.8635 + 0.8649</span></span><span class="math-result">= 86.42%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CORE RANDOM FOREST FORMULAS (SHARED) -->
+      <div class="card doc-section">
+        <div class="card-header">
+          <h2>Core Random Forest Algorithm Formulas (Used by Both Evaluators)</h2>
+        </div>
+        <div class="formula-grid">
+          <div class="formula-card">
+            <h4>A. Gini Impurity (How Each Tree Splits Features)</h4>
+            <p>Measures node purity at every decision split (e.g., <code>GPA &le; 3.00</code>). A Gini score of <strong>0</strong> means a 100% pure class split.</p>
+            <div class="math-box"><span>G = 1 &minus; ( p<sub>Employed</sub><sup>2</sup> + p<sub>Unemployed</sub><sup>2</sup> )</span></div>
+          </div>
+          <div class="formula-card">
+            <h4>B. Ensemble Probability Averaging (Bagging &amp; Voting)</h4>
+            <p>Trains <strong>T</strong> independent Decision Trees on bootstrap samples and averages their predicted probabilities for input profile <em>x</em>:</p>
+            <div class="math-box">
+              <span>P(Employed | x) =</span>
+              <span class="frac"><span class="num">1</span><span class="den">T</span></span>
+              <span>&sum;<sub>t=1..T</sub> P<sub>t</sub>(Employed | x)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DOCUMENTATION & SOURCES -->
+    <section id="tab-docs" class="tab-panel">
+      <div class="card doc-section">
+        <div class="card-header">
+          <h2>1. Project Overview &amp; Group Members</h2>
+        </div>
+        <p><strong>Proposed Project Title:</strong> Graduate Employability Prediction System</p>
+        <p><strong>Group Members:</strong> Joshua Agusan, Jolina Ramao, Tristan Amiel Clemen, Julianna Alasan, Edzel Auditor</p>
+        <p><strong>Objective:</strong> Predict whether a university graduate will be <strong>Employed (1)</strong> or <strong>Unemployed (0)</strong> using a <strong>Random Forest Classifier</strong>, identify key employability drivers via Feature Importance, and support early career counseling interventions.</p>
+      </div>
+
+      <div class="card doc-section">
+        <div class="card-header">
+          <h2>2. External Dataset Source &amp; Dual-Evaluation Comparison</h2>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="doc-table">
+            <thead>
+              <tr><th>Evaluation Mode</th><th>Public Kaggle Source</th><th>Rows (Raw &rarr; Clean)</th><th>RF Accuracy</th><th>Why Compare Both?</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Filtered Job-Market Model</strong></td>
+                <td><a href="https://www.kaggle.com/datasets/quackquackrp/international-graduates-employment-dataset" target="_blank" rel="noopener">Kaggle: International Graduates Employment Dataset</a> (<em>quackquackrp</em>)</td>
+                <td>300,000 &rarr; 225,382 rows<br/>(45,077 test)</td>
+                <td><strong>90.48%</strong></td>
+                <td>Excludes <code>Continuing Education</code> students so the classifier strictly evaluates active job-seekers (Employed vs. Unemployed).</td>
+              </tr>
+              <tr>
+                <td><strong>2. Full-Cohort Model</strong><br/>(<code>Python.ipynb</code>)</td>
+                <td>Same 300,000-row Kaggle dataset (unfiltered)</td>
+                <td>300,000 &rarr; 299,997 rows<br/>(60,000 test)</td>
+                <td><strong>85.80%</strong><br/>(85.42% in notebook)</td>
+                <td>Retains <code>Continuing Education</code> as Not Currently Employed (0), proving how target-class noise affects accuracy (~4.7% drop).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ethics-box" style="margin-top:16px;">
+          <strong>Data Privacy &amp; Academic Transparency Note:</strong> Individual university graduate tracer records are protected under RA 10173 (Philippine Data Privacy Act of 2012) and FERPA. This prototype uses an external, publicly available Kaggle benchmark dataset; in deployment, the exact same cleaning &amp; Random Forest pipeline connects to the university's anonymized Career Office database.
+        </div>
+      </div>
+
+      <div class="card doc-section">
+        <div class="card-header">
+          <h2>3. Repository Artifacts</h2>
+        </div>
+        <ul class="step-list">
+          <li><strong>Jupyter Notebook:</strong> <a href="https://github.com/TuskClems/DataLearning2/blob/main/Python.ipynb" target="_blank" rel="noopener"><code>Python.ipynb</code></a> — Teammate's 4-phase Random Forest notebook executed on the 300K Kaggle dataset.</li>
+          <li><strong>System Diagrams:</strong> <a href="https://github.com/TuskClems/DataLearning2/blob/main/Graduate_Employability_System_Flowchart.drawio" target="_blank" rel="noopener"><code>Graduate_Employability_System_Flowchart.drawio</code></a> — System Flowcharts, Detailed Data Cleaning Pipeline, IPO Conceptual Framework, and System Architecture.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Graduate Employability Prediction System — Group Members: Joshua Agusan, Jolina Ramao, Tristan Amiel Clemen, Julianna Alasan, Edzel Auditor
+  </footer>
+
+  <script>
+    let currentMode = "filtered";
+    let allMeta = {};
+    let allModels = {};
+
+    function evalTree(tree, vec) {
+      let node = 0;
+      while (tree.l[node] !== -1) {
+        const featIdx = tree.f[node];
+        node = vec[featIdx] <= tree.t[node] ? tree.l[node] : tree.r[node];
+      }
+      return tree.v[node];
+    }
+
+    function predictRF(modelBundle, rowDict) {
+      const vec = modelBundle.feature_columns.map(col => Number(rowDict[col] || 0));
+      let sumProb1 = 0;
+      for (const tree of modelBundle.trees) sumProb1 += evalTree(tree, vec);
+      const probEmp = (sumProb1 / modelBundle.trees.length) * 100;
+      return {
+        probEmp: Math.round(probEmp * 10) / 10,
+        probUnemp: Math.round((100 - probEmp) * 10) / 10,
+        pred: probEmp >= 50 ? 1 : 0
+      };
+    }
+
+    async function init() {
+      try {
+        const res = await fetch("models/rf_browser_models.json?v=1", { cache: "no-store" });
+        const data = await res.json();
+        allMeta = data.metadata;
+        allModels = data.models;
+        renderInfo();
+        runPrediction();
+      } catch (err) {
+        document.getElementById("res-title").textContent = "Error loading model";
+        console.error(err);
+      }
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById("btn-filtered").classList.toggle("active", mode === "filtered");
+      document.getElementById("btn-unfiltered").classList.toggle("active", mode === "unfiltered");
+      switchFormulaEval(mode);
+      renderInfo();
+      runPrediction();
+    }
+
+    function switchFormulaEval(mode) {
+      document.getElementById("fsub-filtered").classList.toggle("active", mode === "filtered");
+      document.getElementById("fsub-unfiltered").classList.toggle("active", mode === "unfiltered");
+      document.getElementById("eval-panel-filtered").style.display = mode === "filtered" ? "block" : "none";
+      document.getElementById("eval-panel-unfiltered").style.display = mode === "unfiltered" ? "block" : "none";
+    }
+
+    function switchTab(tab) {
+      ["predict", "analytics", "formulas", "docs"].forEach(t => {
+        document.getElementById(`tab-${t}-btn`).classList.toggle("active", t === tab);
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
+      });
+    }
+
+    function renderInfo() {
+      const m = allMeta[currentMode];
+      if (!m) return;
+      document.getElementById("kpi-rows").textContent = m.raw_rows.toLocaleString();
+      document.getElementById("kpi-file").textContent = m.file;
+      document.getElementById("kpi-clean").textContent = m.cleaned_rows.toLocaleString();
+      document.getElementById("kpi-split").textContent = `${m.train_rows.toLocaleString()} Train / ${m.test_rows.toLocaleString()} Test`;
+      document.getElementById("kpi-acc").textContent = `${m.accuracy}%`;
+      document.getElementById("kpi-f1").textContent = `Precision: ${m.precision}% | Recall: ${m.recall}% | F1: ${m.f1_score}%`;
+      document.getElementById("kpi-mode-short").textContent = currentMode === "filtered" ? "Filtered Binary" : "Full-Cohort";
+      document.getElementById("kpi-feats").textContent = `${m.feature_count} Encoded Features`;
+
+      document.getElementById("form-title").textContent = currentMode === "filtered"
+        ? "Graduate Profile Input (Filtered Job-Market Model)"
+        : "Graduate Profile Input (Full-Cohort / Teammate Model)";
+      document.getElementById("engine-badge").textContent = currentMode === "filtered"
+        ? `Filtered RF (${m.accuracy}%)`
+        : `Full-Cohort RF (${m.accuracy}%)`;
+      document.getElementById("unemp-label-txt").textContent = currentMode === "filtered"
+        ? "Probability of Unemployment (0)"
+        : "Probability of Not Currently Employed (0)";
+
+      document.getElementById("cleaning-steps").innerHTML =
+        m.cleaning_steps.map((s, i) => `<li><strong>Step ${i+1}:</strong> ${s}</li>`).join("");
+
+      const maxImp = Math.max(...m.top_features.map(f => f.importance));
+      document.getElementById("feature-bars").innerHTML = m.top_features.map(f => `
+        <div class="feat-row">
+          <div class="feat-name" title="${f.name}">${f.name}</div>
+          <div class="feat-bar-wrap"><div class="feat-bar" style="width:${(f.importance / maxImp) * 100}%"></div></div>
+          <div class="feat-val">${f.importance.toFixed(2)}%</div>
+        </div>
+      `).join("");
+
+      document.getElementById("analytics-chart").src = m.chart_url;
+    }
+
+    function applyPreset(level) {
+      const form = document.getElementById("form-kaggle");
+      const presets = {
+        strong: { GPA: 3.85, Education_Level: "Master's", Language_Proficiency: "Fluent", Internship_Experience: "Yes", University_Ranking: "High", Years_Since_Graduation: 4, Age: 26 },
+        average: { GPA: 3.10, Education_Level: "Bachelor's", Language_Proficiency: "Intermediate", Internship_Experience: "Yes", University_Ranking: "Medium", Years_Since_Graduation: 1, Age: 23 },
+        risk: { GPA: 2.15, Education_Level: "Diploma", Language_Proficiency: "Basic", Internship_Experience: "No", University_Ranking: "Low", Years_Since_Graduation: 0, Age: 21 }
+      };
+      for (const [k, v] of Object.entries(presets[level])) if (form.elements[k]) form.elements[k].value = v;
+      runPrediction();
+    }
+
+    function submitPrediction(e) {
+      e.preventDefault();
+      runPrediction();
+    }
+
+    function runPrediction() {
+      const bundle = allModels[currentMode];
+      if (!bundle) return;
+      const form = document.getElementById("form-kaggle");
+      const errBox = document.getElementById("validation-error");
+      const raw = {};
+      for (const [k, v] of new FormData(form).entries()) raw[k] = v;
+
+      ["GPA", "Years_Since_Graduation", "Age"].forEach(name => {
+        if (form.elements[name]) form.elements[name].classList.remove("invalid");
+      });
+
+      const errors = [];
+      const gpaVal = Number(raw.GPA);
+      const yrsVal = Number(raw.Years_Since_Graduation);
+      const ageVal = Number(raw.Age);
+
+      if (raw.GPA === "" || Number.isNaN(gpaVal) || gpaVal < 0.0 || gpaVal > 4.0) {
+        errors.push("GPA must be a valid number between 0.00 and 4.00.");
+        form.elements["GPA"].classList.add("invalid");
+      }
+      if (raw.Years_Since_Graduation === "" || Number.isNaN(yrsVal) || yrsVal < 0 || yrsVal > 15) {
+        errors.push("Years Since Graduation must be between 0 and 15.");
+        form.elements["Years_Since_Graduation"].classList.add("invalid");
+      }
+      if (raw.Age === "" || Number.isNaN(ageVal) || ageVal < 18 || ageVal > 55) {
+        errors.push("Age must be a valid number between 18 and 55.");
+        form.elements["Age"].classList.add("invalid");
+      }
+      if (errors.length > 0) {
+        errBox.innerHTML = "<strong>Invalid Input Detected:</strong><ul>" + errors.map(e => `<li>${e}</li>`).join("") + "</ul>";
+        errBox.style.display = "block";
+        return;
+      }
+      errBox.style.display = "none";
+
+      const eduMap = { "Diploma": 1, "Bachelor's": 2, "Master's": 3, "PhD": 4 };
+      const langMap = { "Basic": 1, "Intermediate": 2, "Advanced": 3, "Fluent": 4 };
+      const rankMap = { "Low": 1, "Medium": 2, "High": 3 };
+      const internMap = { "No": 0, "Yes": 1 };
+
+      const row = {
+        GPA: gpaVal,
+        Internship_Encoded: internMap[raw.Internship_Experience] ?? 1,
+        Education_Level_Encoded: eduMap[raw.Education_Level] ?? 2,
+        Language_Proficiency_Encoded: langMap[raw.Language_Proficiency] ?? 3,
+        University_Ranking_Encoded: rankMap[raw.University_Ranking] ?? 2,
+        Age: ageVal,
+        Years_Since_Graduation: yrsVal
+      };
+      row["Field_of_Study_" + raw.Field_of_Study] = 1;
+
+      const recs = [];
+      if (row.Language_Proficiency_Encoded <= 2) recs.push("Communication & Language Training: Language proficiency is a top predictor — enroll student in workplace communication workshops.");
+      if (row.GPA < 3.0) recs.push("Academic Advising: GPA is below 3.00 — provide tutoring and hands-on skill certifications.");
+      if (row.Internship_Encoded === 0) recs.push("Internship / OJT Placement: No internship experience recorded — connect student with partner companies before graduation.");
+      if (row.Education_Level_Encoded === 1) recs.push("Credential Upgrading: Recommend specialized industry certifications or bridging coursework.");
+      if (!recs.length) recs.push("Career Ready: High employability probability! Focus on direct employer referrals and campus recruitment.");
+
+      const out = predictRF(bundle, row);
+      const risk = out.probEmp >= 70
+        ? "Low Risk (High Employability)"
+        : (out.probEmp >= 45 ? "Moderate Risk (Needs Coaching)" : "High Risk (Early Intervention Needed)");
+
+      const banner = document.getElementById("result-banner");
+      banner.className = "result-banner " + (out.pred === 1 ? "employed" : "unemployed");
+      document.getElementById("res-title").textContent = out.pred === 1
+        ? "Employed"
+        : (currentMode === "filtered" ? "Unemployed" : "Not Currently Employed");
+      document.getElementById("res-risk").textContent = risk;
+      document.getElementById("prob-emp-txt").textContent = out.probEmp + "%";
+      document.getElementById("prob-emp-bar").style.width = out.probEmp + "%";
+      document.getElementById("prob-unemp-txt").textContent = out.probUnemp + "%";
+      document.getElementById("prob-unemp-bar").style.width = out.probUnemp + "%";
+      document.getElementById("recs-list").innerHTML = recs.map(r => `<li>${r}</li>`).join("");
+    }
+
+    init();
+  </script>
+</body>
+</html>
