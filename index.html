@@ -659,6 +659,122 @@
     .dt-mini-track { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
     .dt-mini-fill-emp { height: 100%; background: #16a34a; }
     .dt-mini-fill-unemp { height: 100%; background: #dc2626; }
+
+    /* Save Records, Actions & Print Slip */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .action-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .action-btn:hover { background: #e2e8f0; }
+    .action-btn.save-btn {
+      background: #ecfdf5;
+      border-color: #86efac;
+      color: #166534;
+    }
+    .action-btn.save-btn:hover { background: #dcfce7; }
+
+    .saved-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .saved-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .saved-filter {
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .saved-table-wrap { overflow-x: auto; }
+    .saved-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    .saved-table th, .saved-table td {
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    .saved-table th { background: #f8fafc; color: var(--primary); font-weight: 700; white-space: nowrap; }
+    .status-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .status-pill.emp { background: var(--success-bg); color: var(--success); }
+    .status-pill.unemp { background: var(--danger-bg); color: var(--danger); }
+    .mini-btn {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-right: 4px;
+    }
+    .mini-btn:hover { background: #f1f5f9; }
+    .mini-btn.del { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+    .mini-btn.del:hover { background: #fee2e2; }
+    .empty-saved {
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.86rem;
+    }
+    .print-only-summary { display: none; }
+
+    @media print {
+      body { background: #ffffff; }
+      header, .nav-bar, .kpi-grid, #form-card, .action-row, .tree-jump-btn, #saved-records-card, footer {
+        display: none !important;
+      }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      .predictor-grid { display: block; }
+      .card { border: 1px solid #cbd5e1; box-shadow: none; padding: 16px; }
+      .print-only-summary {
+        display: block;
+        margin-bottom: 14px;
+        padding: 12px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #f8fafc;
+        font-size: 0.84rem;
+      }
+      .print-only-summary h3 { font-size: 1rem; color: var(--primary); margin-bottom: 6px; }
+      .print-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 4px 16px;
+      }
+    }
     footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 12px 0 28px; }
   </style>
 </head>
@@ -713,18 +829,23 @@
     <!-- TAB 1: LIVE PREDICTOR -->
     <section id="tab-predict" class="tab-panel active">
       <div class="predictor-grid">
-        <div class="card">
+        <div class="card" id="form-card">
           <div class="card-header">
             <h2 id="form-title">Graduate Profile Input (Filtered Job-Market Model)</h2>
             <div class="presets">
               <button type="button" class="preset-btn" onclick="applyPreset('strong')">Strong Graduate</button>
               <button type="button" class="preset-btn" onclick="applyPreset('average')">Average Graduate</button>
               <button type="button" class="preset-btn" onclick="applyPreset('risk')">At-Risk Graduate</button>
+              <button type="button" class="preset-btn" onclick="resetFormDefaults()">Reset</button>
             </div>
           </div>
 
           <div id="validation-error" class="error-banner" role="alert"></div>
-          <form id="form-kaggle" novalidate onsubmit="submitPrediction(event)">
+          <form id="form-kaggle" novalidate onsubmit="submitPrediction(event)" oninput="saveFormDraft()" onchange="saveFormDraft()">
+            <div class="field" style="margin-bottom: 14px;">
+              <label for="student-label-input">Student Name or ID (Optional &mdash; for Saved Records &amp; PDF Slip)</label>
+              <input type="text" id="student-label-input" name="Student_Label" maxlength="80" placeholder="e.g., 2026-0142 or Juan Dela Cruz" />
+            </div>
             <div class="form-grid">
               <div class="field">
                 <label>GPA (0.00 – 4.00)</label>
@@ -795,6 +916,7 @@
           </div>
 
           <div id="result-content">
+            <div id="print-profile-summary" class="print-only-summary"></div>
             <div id="result-banner" class="result-banner employed">
               <div class="pred-label">Random Forest Classification</div>
               <div class="pred-title" id="res-title">Loading Model...</div>
@@ -833,8 +955,37 @@
 
             <div class="recs-title">Targeted University Career Counseling &amp; Interventions</div>
             <ul id="recs-list" class="recs-list"></ul>
+
+            <div class="action-row">
+              <button type="button" class="action-btn save-btn" id="btn-save-record" onclick="saveCurrentAssessment()">Save Profile to Records</button>
+              <button type="button" class="action-btn" onclick="printCounselingSlip()">Save / Print PDF Slip</button>
+              <button type="button" class="action-btn" id="btn-copy-link" onclick="copyShareLink()">Copy Profile Link</button>
+            </div>
           </div>
         </div>
+      </div>
+
+      <!-- Saved Graduate Assessments Table -->
+      <div class="card" id="saved-records-card" style="margin-top: 22px;">
+        <div class="card-header">
+          <h2>Saved Graduate Assessments (Browser Storage &amp; CSV Tracer Log)</h2>
+          <span class="engine-badge" id="saved-count-badge">0 Saved</span>
+        </div>
+        <div class="saved-toolbar">
+          <select id="saved-filter-select" class="saved-filter" onchange="renderSavedRecords()">
+            <option value="all">All Saved Records</option>
+            <option value="risk">At-Risk Only (High / Moderate Risk)</option>
+            <option value="ready">Low Risk (Career Ready) Only</option>
+          </select>
+          <div class="saved-actions">
+            <input type="file" id="csv-import-input" accept=".csv" style="display:none;" onchange="handleCSVImport(event)" />
+            <button type="button" class="preset-btn" onclick="document.getElementById('csv-import-input').click()">Import / Batch Predict .CSV</button>
+            <button type="button" class="preset-btn" onclick="exportSavedCSV()">Export Saved (.CSV)</button>
+            <button type="button" class="preset-btn" onclick="clearAllSaved()">Clear All</button>
+          </div>
+        </div>
+        <div id="saved-status-msg" style="display:none; font-size:0.83rem; color:#1e40af; background:#eff6ff; border:1px solid #bfdbfe; padding:8px 12px; border-radius:8px; margin-bottom:12px;"></div>
+        <div id="saved-table-container"></div>
       </div>
     </section>
 
@@ -1205,7 +1356,19 @@ flowchart TD
     let allModels = {};
     let lastVector = [];
     let lastPredResult = null;
+    let lastEvalRecord = null;
     let activeDiagram = "flow";
+    const DRAFT_KEY = "geps_form_draft_v1";
+    const SAVED_KEY = "geps_saved_records_v1";
+
+    function escHTML(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function evalTree(tree, vec) {
       let node = 0;
@@ -1245,8 +1408,12 @@ flowchart TD
         const data = await res.json();
         allMeta = data.metadata;
         allModels = data.models;
+        restoreDraftOrQuery();
+        document.getElementById("btn-filtered").classList.toggle("active", currentMode === "filtered");
+        document.getElementById("btn-unfiltered").classList.toggle("active", currentMode === "unfiltered");
         renderInfo();
         runPrediction();
+        renderSavedRecords();
       } catch (err) {
         document.getElementById("res-title").textContent = "Error loading model";
         console.error(err);
@@ -1257,6 +1424,7 @@ flowchart TD
       currentMode = mode;
       document.getElementById("btn-filtered").classList.toggle("active", mode === "filtered");
       document.getElementById("btn-unfiltered").classList.toggle("active", mode === "unfiltered");
+      saveFormDraft();
       renderInfo();
       runPrediction();
     }
@@ -1593,7 +1761,76 @@ flowchart TD
         risk: { GPA: 2.15, Education_Level: "Diploma", Language_Proficiency: "Basic", Internship_Experience: "No", University_Ranking: "Low", Years_Since_Graduation: 0, Age: 21 }
       };
       for (const [k, v] of Object.entries(presets[level])) if (form.elements[k]) form.elements[k].value = v;
+      saveFormDraft();
       runPrediction();
+    }
+
+    function resetFormDefaults() {
+      const form = document.getElementById("form-kaggle");
+      const defaults = {
+        Student_Label: "",
+        GPA: "3.55",
+        Education_Level: "Bachelor's",
+        Language_Proficiency: "Advanced",
+        Internship_Experience: "Yes",
+        Field_of_Study: "IT",
+        University_Ranking: "Medium",
+        Years_Since_Graduation: "2",
+        Age: "24"
+      };
+      for (const [k, v] of Object.entries(defaults)) if (form.elements[k]) form.elements[k].value = v;
+      try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+      if (window.location.search && window.history && window.history.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+      runPrediction();
+    }
+
+    function saveFormDraft() {
+      const form = document.getElementById("form-kaggle");
+      if (!form) return;
+      const draft = { mode: currentMode };
+      for (const [k, v] of new FormData(form).entries()) draft[k] = v;
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (_) {}
+    }
+
+    function restoreDraftOrQuery() {
+      const form = document.getElementById("form-kaggle");
+      if (!form) return;
+      const params = new URLSearchParams(window.location.search);
+      const qMap = {
+        label: "Student_Label",
+        gpa: "GPA",
+        edu: "Education_Level",
+        lang: "Language_Proficiency",
+        intern: "Internship_Experience",
+        field: "Field_of_Study",
+        rank: "University_Ranking",
+        yrs: "Years_Since_Graduation",
+        age: "Age"
+      };
+      if (params.has("gpa") || params.has("edu") || params.has("label")) {
+        const qMode = params.get("mode");
+        if (qMode === "filtered" || qMode === "unfiltered") currentMode = qMode;
+        for (const [qKey, fieldName] of Object.entries(qMap)) {
+          if (params.has(qKey) && form.elements[fieldName]) {
+            form.elements[fieldName].value = params.get(qKey);
+          }
+        }
+        saveFormDraft();
+        return;
+      }
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return;
+        const draft = JSON.parse(raw);
+        if (draft.mode === "filtered" || draft.mode === "unfiltered") currentMode = draft.mode;
+        for (const [k, v] of Object.entries(draft)) {
+          if (k !== "mode" && form.elements[k] && v !== undefined && v !== null) {
+            form.elements[k].value = v;
+          }
+        }
+      } catch (_) {}
     }
 
     function submitPrediction(e) {
@@ -1601,9 +1838,37 @@ flowchart TD
       runPrediction();
     }
 
+    function buildEncodedRow(raw) {
+      const eduMap = { "Diploma": 1, "Bachelor's": 2, "Master's": 3, "PhD": 4 };
+      const langMap = { "Basic": 1, "Intermediate": 2, "Advanced": 3, "Fluent": 4 };
+      const rankMap = { "Low": 1, "Medium": 2, "High": 3 };
+      const internMap = { "No": 0, "Yes": 1 };
+      const row = {
+        GPA: Number(raw.GPA),
+        Internship_Encoded: internMap[raw.Internship_Experience] ?? 1,
+        Education_Level_Encoded: eduMap[raw.Education_Level] ?? 2,
+        Language_Proficiency_Encoded: langMap[raw.Language_Proficiency] ?? 3,
+        University_Ranking_Encoded: rankMap[raw.University_Ranking] ?? 2,
+        Age: Number(raw.Age),
+        Years_Since_Graduation: Number(raw.Years_Since_Graduation)
+      };
+      row["Field_of_Study_" + raw.Field_of_Study] = 1;
+      return row;
+    }
+
+    function buildRecommendations(row) {
+      const recs = [];
+      if (row.Language_Proficiency_Encoded <= 2) recs.push("Communication & Language Training: Language proficiency is a top predictor — enroll student in workplace communication workshops.");
+      if (row.GPA < 3.0) recs.push("Academic Advising: GPA is below 3.00 — provide tutoring and hands-on skill certifications.");
+      if (row.Internship_Encoded === 0) recs.push("Internship / OJT Placement: No internship experience recorded — connect student with partner companies before graduation.");
+      if (row.Education_Level_Encoded === 1) recs.push("Credential Upgrading: Recommend specialized industry certifications or bridging coursework.");
+      if (!recs.length) recs.push("Career Ready: High employability probability! Focus on direct employer referrals and campus recruitment.");
+      return recs;
+    }
+
     function runPrediction() {
       const bundle = allModels[currentMode];
-      if (!bundle) return;
+      if (!bundle) return false;
       const form = document.getElementById("form-kaggle");
       const errBox = document.getElementById("validation-error");
       const raw = {};
@@ -1633,32 +1898,13 @@ flowchart TD
       if (errors.length > 0) {
         errBox.innerHTML = "<strong>Invalid Input Detected:</strong><ul>" + errors.map(e => `<li>${e}</li>`).join("") + "</ul>";
         errBox.style.display = "block";
-        return;
+        lastEvalRecord = null;
+        return false;
       }
       errBox.style.display = "none";
 
-      const eduMap = { "Diploma": 1, "Bachelor's": 2, "Master's": 3, "PhD": 4 };
-      const langMap = { "Basic": 1, "Intermediate": 2, "Advanced": 3, "Fluent": 4 };
-      const rankMap = { "Low": 1, "Medium": 2, "High": 3 };
-      const internMap = { "No": 0, "Yes": 1 };
-
-      const row = {
-        GPA: gpaVal,
-        Internship_Encoded: internMap[raw.Internship_Experience] ?? 1,
-        Education_Level_Encoded: eduMap[raw.Education_Level] ?? 2,
-        Language_Proficiency_Encoded: langMap[raw.Language_Proficiency] ?? 3,
-        University_Ranking_Encoded: rankMap[raw.University_Ranking] ?? 2,
-        Age: ageVal,
-        Years_Since_Graduation: yrsVal
-      };
-      row["Field_of_Study_" + raw.Field_of_Study] = 1;
-
-      const recs = [];
-      if (row.Language_Proficiency_Encoded <= 2) recs.push("Communication & Language Training: Language proficiency is a top predictor — enroll student in workplace communication workshops.");
-      if (row.GPA < 3.0) recs.push("Academic Advising: GPA is below 3.00 — provide tutoring and hands-on skill certifications.");
-      if (row.Internship_Encoded === 0) recs.push("Internship / OJT Placement: No internship experience recorded — connect student with partner companies before graduation.");
-      if (row.Education_Level_Encoded === 1) recs.push("Credential Upgrading: Recommend specialized industry certifications or bridging coursework.");
-      if (!recs.length) recs.push("Career Ready: High employability probability! Focus on direct employer referrals and campus recruitment.");
+      const row = buildEncodedRow(raw);
+      const recs = buildRecommendations(row);
 
       const out = predictRF(bundle, row);
       lastVector = out.vec;
@@ -1667,12 +1913,13 @@ flowchart TD
       const risk = out.probEmp >= 70
         ? "Low Risk (High Employability)"
         : (out.probEmp >= 45 ? "Moderate Risk (Needs Coaching)" : "High Risk (Early Intervention Needed)");
+      const statusLabel = out.pred === 1
+        ? "Employed"
+        : (currentMode === "filtered" ? "Unemployed" : "Not Currently Employed");
 
       const banner = document.getElementById("result-banner");
       banner.className = "result-banner " + (out.pred === 1 ? "employed" : "unemployed");
-      document.getElementById("res-title").textContent = out.pred === 1
-        ? "Employed"
-        : (currentMode === "filtered" ? "Unemployed" : "Not Currently Employed");
+      document.getElementById("res-title").textContent = statusLabel;
       document.getElementById("res-risk").textContent = risk;
       document.getElementById("prob-emp-txt").textContent = out.probEmp + "%";
       document.getElementById("prob-emp-bar").style.width = out.probEmp + "%";
@@ -1687,8 +1934,375 @@ flowchart TD
 
       document.getElementById("recs-list").innerHTML = recs.map(r => `<li>${r}</li>`).join("");
 
+      const studentLabel = (raw.Student_Label || "").trim() || "Unspecified Graduate";
+      const nowStr = new Date().toLocaleString();
+      lastEvalRecord = {
+        id: Date.now(),
+        timestamp: nowStr,
+        studentLabel,
+        GPA: gpaVal.toFixed(2),
+        Education_Level: raw.Education_Level,
+        Language_Proficiency: raw.Language_Proficiency,
+        Internship_Experience: raw.Internship_Experience,
+        Field_of_Study: raw.Field_of_Study,
+        University_Ranking: raw.University_Ranking,
+        Years_Since_Graduation: yrsVal,
+        Age: ageVal,
+        mode: currentMode,
+        statusLabel,
+        pred: out.pred,
+        probEmp: out.probEmp,
+        votesEmp: out.votesEmp,
+        totalTrees: out.totalTrees,
+        risk,
+        primaryRec: recs[0]
+      };
+
+      document.getElementById("print-profile-summary").innerHTML = `
+        <h3>University Career Counseling &mdash; Employability Assessment Slip</h3>
+        <div class="print-meta-grid">
+          <div><strong>Student / ID:</strong> ${escHTML(studentLabel)}</div>
+          <div><strong>Assessment Date:</strong> ${escHTML(nowStr)}</div>
+          <div><strong>GPA:</strong> ${gpaVal.toFixed(2)} / 4.00</div>
+          <div><strong>Education Level:</strong> ${escHTML(raw.Education_Level)}</div>
+          <div><strong>Language Skill:</strong> ${escHTML(raw.Language_Proficiency)}</div>
+          <div><strong>Internship:</strong> ${escHTML(raw.Internship_Experience)}</div>
+          <div><strong>Field of Study:</strong> ${escHTML(raw.Field_of_Study)}</div>
+          <div><strong>University Ranking:</strong> ${escHTML(raw.University_Ranking)}</div>
+          <div><strong>Years Graduated:</strong> ${yrsVal}</div>
+          <div><strong>Age:</strong> ${ageVal} &bull; <strong>Model:</strong> ${currentMode === "filtered" ? "Filtered (90.48%)" : "Full-Cohort (85.80%)"}</div>
+        </div>
+      `;
+
       syncTreeDropdown();
       if (activeDiagram === "tree") renderDecisionTree();
+      return true;
+    }
+
+    function getSavedRecords() {
+      try {
+        const raw = localStorage.getItem(SAVED_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function setSavedRecords(list) {
+      try {
+        localStorage.setItem(SAVED_KEY, JSON.stringify(list));
+      } catch (_) {
+        showSavedStatus("Browser storage is full — export your CSV or delete older records.", true);
+      }
+    }
+
+    function showSavedStatus(msg, isError = false) {
+      const box = document.getElementById("saved-status-msg");
+      if (!box) return;
+      box.textContent = msg;
+      box.style.display = "block";
+      box.style.color = isError ? "#991b1b" : "#1e40af";
+      box.style.background = isError ? "#fee2e2" : "#eff6ff";
+      box.style.borderColor = isError ? "#f87171" : "#bfdbfe";
+    }
+
+    function saveCurrentAssessment() {
+      if (!runPrediction() || !lastEvalRecord) return;
+      const list = getSavedRecords();
+      const entry = { ...lastEvalRecord, id: Date.now() + Math.floor(Math.random() * 1000) };
+      list.unshift(entry);
+      setSavedRecords(list);
+      renderSavedRecords();
+      showSavedStatus(`Saved profile for "${entry.studentLabel}" (${entry.statusLabel}, ${entry.probEmp}%).`);
+      const btn = document.getElementById("btn-save-record");
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = "Saved to Records \u2713";
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      }
+    }
+
+    function loadSavedRecord(id) {
+      const rec = getSavedRecords().find(r => r.id === id);
+      if (!rec) return;
+      const form = document.getElementById("form-kaggle");
+      if (rec.mode === "filtered" || rec.mode === "unfiltered") {
+        currentMode = rec.mode;
+        document.getElementById("btn-filtered").classList.toggle("active", currentMode === "filtered");
+        document.getElementById("btn-unfiltered").classList.toggle("active", currentMode === "unfiltered");
+        renderInfo();
+      }
+      const map = {
+        Student_Label: rec.studentLabel === "Unspecified Graduate" ? "" : rec.studentLabel,
+        GPA: rec.GPA,
+        Education_Level: rec.Education_Level,
+        Language_Proficiency: rec.Language_Proficiency,
+        Internship_Experience: rec.Internship_Experience,
+        Field_of_Study: rec.Field_of_Study,
+        University_Ranking: rec.University_Ranking,
+        Years_Since_Graduation: rec.Years_Since_Graduation,
+        Age: rec.Age
+      };
+      for (const [k, v] of Object.entries(map)) {
+        if (form.elements[k]) form.elements[k].value = v;
+      }
+      saveFormDraft();
+      runPrediction();
+      document.getElementById("form-card").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function deleteSavedRecord(id) {
+      const next = getSavedRecords().filter(r => r.id !== id);
+      setSavedRecords(next);
+      renderSavedRecords();
+    }
+
+    function clearAllSaved() {
+      const list = getSavedRecords();
+      if (!list.length) return;
+      if (!confirm(`Delete all ${list.length} saved graduate assessment(s) from this browser?`)) return;
+      setSavedRecords([]);
+      renderSavedRecords();
+      showSavedStatus("Cleared all saved records from browser storage.");
+    }
+
+    function renderSavedRecords() {
+      const list = getSavedRecords();
+      const filterVal = document.getElementById("saved-filter-select")?.value || "all";
+      const badge = document.getElementById("saved-count-badge");
+      if (badge) badge.textContent = `${list.length} Saved`;
+
+      const filtered = list.filter(r => {
+        if (filterVal === "risk") return r.probEmp < 70;
+        if (filterVal === "ready") return r.probEmp >= 70;
+        return true;
+      });
+
+      const container = document.getElementById("saved-table-container");
+      if (!container) return;
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-saved">No saved graduate assessments yet. Fill out a graduate profile above and click <strong>Save Profile to Records</strong>, or upload a batch <code>.csv</code> file.</div>`;
+        return;
+      }
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-saved">No saved records match the selected risk filter (${list.length} total saved).</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="saved-table-wrap">
+          <table class="saved-table">
+            <thead>
+              <tr>
+                <th>Student / ID</th>
+                <th>Profile Summary</th>
+                <th>Mode</th>
+                <th>Prediction</th>
+                <th>Prob %</th>
+                <th>Saved At</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map(r => `
+                <tr>
+                  <td><strong>${escHTML(r.studentLabel)}</strong><br/><span style="font-size:0.74rem; color:#64748b;">${escHTML(r.risk)}</span></td>
+                  <td>GPA ${escHTML(r.GPA)} &bull; ${escHTML(r.Education_Level)} &bull; ${escHTML(r.Language_Proficiency)} &bull; Intern: ${escHTML(r.Internship_Experience)} &bull; ${escHTML(r.Field_of_Study)}</td>
+                  <td>${r.mode === "filtered" ? "Filtered" : "Full-Cohort"}</td>
+                  <td><span class="status-pill ${r.pred === 1 ? "emp" : "unemp"}">${escHTML(r.statusLabel)}</span></td>
+                  <td><strong>${r.probEmp}%</strong><br/><span style="font-size:0.74rem; color:#64748b;">${r.votesEmp}/${r.totalTrees} trees</span></td>
+                  <td style="font-size:0.76rem; color:#475569;">${escHTML(r.timestamp)}</td>
+                  <td style="white-space:nowrap;">
+                    <button type="button" class="mini-btn" onclick="loadSavedRecord(${r.id})">Load</button>
+                    <button type="button" class="mini-btn del" onclick="deleteSavedRecord(${r.id})">Delete</button>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function csvEscape(v) {
+      const s = String(v ?? "");
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function exportSavedCSV() {
+      const list = getSavedRecords();
+      if (!list.length) {
+        showSavedStatus("No saved records to export yet — save at least one profile first.", true);
+        return;
+      }
+      const headers = [
+        "Saved_At", "Student_Label", "GPA", "Education_Level", "Language_Proficiency",
+        "Internship_Experience", "Field_of_Study", "University_Ranking", "Years_Since_Graduation",
+        "Age", "Model_Mode", "Predicted_Status", "Employability_Prob_Pct",
+        "Ensemble_Votes_Employed", "Risk_Level", "Primary_Recommendation"
+      ];
+      const rows = list.map(r => [
+        r.timestamp, r.studentLabel, r.GPA, r.Education_Level, r.Language_Proficiency,
+        r.Internship_Experience, r.Field_of_Study, r.University_Ranking, r.Years_Since_Graduation,
+        r.Age, r.mode, r.statusLabel, r.probEmp, `${r.votesEmp}/${r.totalTrees}`, r.risk, r.primaryRec
+      ].map(csvEscape).join(","));
+
+      const csvContent = "\uFEFF" + headers.join(",") + "\n" + rows.join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "graduate_employability_records.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showSavedStatus(`Exported ${list.length} saved record(s) to graduate_employability_records.csv.`);
+    }
+
+    function parseCSVLine(line) {
+      const out = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (inQuotes) {
+          if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else cur += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === ",") { out.push(cur.trim()); cur = ""; }
+          else cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    function matchOption(val, allowed, fallback) {
+      const norm = String(val ?? "").trim().toLowerCase();
+      const hit = allowed.find(opt => opt.toLowerCase() === norm);
+      return hit || fallback;
+    }
+
+    function handleCSVImport(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      const bundle = allModels[currentMode];
+      if (!bundle) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || "").replace(/^\uFEFF/, "");
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length < 2) {
+          showSavedStatus("CSV file must include a header row and at least one graduate record.", true);
+          return;
+        }
+        const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase().replace(/\s+/g, "_"));
+        const existing = getSavedRecords();
+        const imported = [];
+        let skipped = 0;
+
+        for (let i = 1; i < lines.length; i++) {
+          const vals = parseCSVLine(lines[i]);
+          const obj = {};
+          headers.forEach((h, idx) => { obj[h] = vals[idx] ?? ""; });
+
+          const gpa = Number(obj.gpa ?? obj.cgpa);
+          const yrs = Number(obj.years_since_graduation ?? obj.years ?? 1);
+          const age = Number(obj.age ?? 23);
+          if (Number.isNaN(gpa) || gpa < 0 || gpa > 4.0) { skipped++; continue; }
+
+          const rawRow = {
+            GPA: gpa,
+            Education_Level: matchOption(obj.education_level, ["Diploma", "Bachelor's", "Master's", "PhD"], "Bachelor's"),
+            Language_Proficiency: matchOption(obj.language_proficiency, ["Basic", "Intermediate", "Advanced", "Fluent"], "Intermediate"),
+            Internship_Experience: matchOption(obj.internship_experience, ["Yes", "No"], "No"),
+            Field_of_Study: matchOption(obj.field_of_study, ["IT", "Engineering", "Business", "Health", "Arts", "Social Sciences"], "IT"),
+            University_Ranking: matchOption(obj.university_ranking, ["High", "Medium", "Low"], "Medium"),
+            Years_Since_Graduation: Number.isNaN(yrs) ? 1 : Math.min(15, Math.max(0, yrs)),
+            Age: Number.isNaN(age) ? 23 : Math.min(55, Math.max(18, age))
+          };
+          const encoded = buildEncodedRow(rawRow);
+          const out = predictRF(bundle, encoded);
+          const recs = buildRecommendations(encoded);
+          const risk = out.probEmp >= 70
+            ? "Low Risk (High Employability)"
+            : (out.probEmp >= 45 ? "Moderate Risk (Needs Coaching)" : "High Risk (Early Intervention Needed)");
+          const statusLabel = out.pred === 1
+            ? "Employed"
+            : (currentMode === "filtered" ? "Unemployed" : "Not Currently Employed");
+
+          imported.push({
+            id: Date.now() + i,
+            timestamp: new Date().toLocaleString(),
+            studentLabel: (obj.student_label || obj.student_id || obj.name || `CSV Row ${i}`).trim(),
+            GPA: gpa.toFixed(2),
+            ...rawRow,
+            mode: currentMode,
+            statusLabel,
+            pred: out.pred,
+            probEmp: out.probEmp,
+            votesEmp: out.votesEmp,
+            totalTrees: out.totalTrees,
+            risk,
+            primaryRec: recs[0]
+          });
+        }
+
+        if (!imported.length) {
+          showSavedStatus("No valid graduate rows found in CSV (ensure a GPA column between 0.00 and 4.00 is present).", true);
+          return;
+        }
+        setSavedRecords([...imported, ...existing]);
+        renderSavedRecords();
+        showSavedStatus(`Imported & predicted ${imported.length} graduate profile(s) from ${file.name}${skipped ? ` (${skipped} invalid row(s) skipped)` : ""}.`);
+      };
+      reader.readAsText(file);
+    }
+
+    function copyShareLink() {
+      const form = document.getElementById("form-kaggle");
+      const raw = {};
+      for (const [k, v] of new FormData(form).entries()) raw[k] = v;
+      const params = new URLSearchParams({
+        mode: currentMode,
+        gpa: raw.GPA || "",
+        edu: raw.Education_Level || "",
+        lang: raw.Language_Proficiency || "",
+        intern: raw.Internship_Experience || "",
+        field: raw.Field_of_Study || "",
+        rank: raw.University_Ranking || "",
+        yrs: raw.Years_Since_Graduation || "",
+        age: raw.Age || ""
+      });
+      if ((raw.Student_Label || "").trim()) params.set("label", raw.Student_Label.trim());
+      const shareUrl = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+      const btn = document.getElementById("btn-copy-link");
+
+      const markCopied = () => {
+        if (!btn) return;
+        const orig = btn.textContent;
+        btn.textContent = "Profile Link Copied \u2713";
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(markCopied).catch(() => {
+          prompt("Copy this shareable graduate profile link:", shareUrl);
+        });
+      } else {
+        prompt("Copy this shareable graduate profile link:", shareUrl);
+      }
+    }
+
+    function printCounselingSlip() {
+      if (!runPrediction()) return;
+      window.print();
     }
 
     init();
