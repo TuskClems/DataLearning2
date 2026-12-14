@@ -414,6 +414,53 @@
     }
     details.math-details[open] summary { margin-bottom: 12px; }
 
+    /* Dual-Mode Cleaning Math & Toggleable Equations */
+    .clean-math-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .mode-compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) { .mode-compare-grid { grid-template-columns: 1fr; } }
+    .mode-compare-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mode-compare-card:hover { border-color: #93c5fd; }
+    .mode-compare-card.active-mode {
+      border-color: var(--primary-light);
+      background: #eff6ff;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.12);
+    }
+    .mode-compare-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .mode-compare-head h4 { font-size: 0.96rem; color: var(--primary); }
+    .mode-active-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: #fff;
+    }
+    body.hide-math .math-toggleable { display: none !important; }
+
     /* Ensemble Vote Box in Predictor */
     .vote-box {
       margin-top: 14px;
@@ -1113,6 +1160,69 @@
 
     <!-- TAB 2: DATA CLEANING & ANALYTICS -->
     <section id="tab-analytics" class="tab-panel">
+      <div class="card" id="dual-cleaning-card" style="margin-bottom:22px;">
+        <div class="card-header">
+          <h2>Dual-Mode Data Cleaning &amp; Split Math (Why 90.48% vs. 85.80%?)</h2>
+          <button type="button" class="preset-btn" id="btn-toggle-math" onclick="toggleAnalyticsMath()">Hide Math Formulas</button>
+        </div>
+        <p style="font-size:0.88rem; color:#475569; margin-bottom:14px;">
+          The header switcher toggles between two target definitions applied to the same <strong>300,000-row Kaggle dataset</strong> after Phase 2 Data Cleaning. Click either mode card below to switch modes and see how the cleaning counts and 80/20 split math change:
+        </p>
+
+        <div class="clean-math-grid math-toggleable">
+          <div class="formula-card">
+            <h4>1. Deduplication &amp; Class Counts</h4>
+            <p>Scans 300,000 raw records and drops 3 exact duplicates:</p>
+            <div class="math-box"><span>N<sub>unique</sub> = 300,000 &minus; 3</span><span class="math-result">= 299,997</span></div>
+            <p style="margin-bottom:0;">Breakdown: <code>156,644</code> Employed + <code>74,615</code> Continuing Ed. + <code>68,738</code> Unemployed.</p>
+          </div>
+          <div class="formula-card">
+            <h4>2. Null &amp; Leakage Column Removal</h4>
+            <p><code>Job_Sector</code> is missing for every non-employed graduate (post-outcome leakage), so it is dropped with <code>Salary</code>:</p>
+            <div class="math-box"><span>Null Rate =</span><span class="frac"><span class="num">143,353</span><span class="den">299,997</span></span><span class="math-result">= 47.78%</span></div>
+            <p style="margin-bottom:0;">Columns reduced: <code>15 &minus; 2 = 13</code> (12 inputs + target).</p>
+          </div>
+          <div class="formula-card">
+            <h4>3. GPA Outlier Capping &amp; Encoding</h4>
+            <p>Out-of-bounds GPAs (&gt; 4.0) are clipped to valid <code>[0.00, 4.00]</code> bounds (<code>6,554</code> full-cohort / <code>5,607</code> filtered):</p>
+            <div class="math-box"><span>GPA<sub>clean</sub> = min(max(GPA, 0), 4)</span></div>
+            <p style="margin-bottom:0;">Encoded into <strong>12 features</strong> (Ordinal + Binary + One-Hot).</p>
+          </div>
+        </div>
+
+        <div class="mode-compare-grid">
+          <div class="mode-compare-card active-mode" id="mode-card-filtered" onclick="switchMode('filtered')">
+            <div class="mode-compare-head">
+              <h4>1. Filtered Job-Market Model (90.48% Acc)</h4>
+              <span class="mode-active-pill" id="pill-mode-filtered">Active Mode</span>
+            </div>
+            <p style="font-size:0.83rem; color:#334155; margin-bottom:8px;">
+              Excludes <strong>74,615</strong> <code>Continuing Education</code> students (in grad school, not job-hunting) for a clean binary test: <strong>Employed (1)</strong> vs. <strong>Unemployed (0)</strong>.
+            </p>
+            <div class="math-box math-toggleable"><span>N<sub>clean</sub> = 299,997 &minus; 74,615</span><span class="math-result">= 225,382</span></div>
+            <div class="math-box math-toggleable"><span>80/20 Split: 180,305 Train | 45,077 Test</span></div>
+            <p style="font-size:0.82rem; color:#166534; font-weight:700; margin-bottom:0;">
+              Result: 90.48% Accuracy &bull; Only 13 False Positives (99.95% Precision)
+            </p>
+          </div>
+
+          <div class="mode-compare-card" id="mode-card-unfiltered" onclick="switchMode('unfiltered')">
+            <div class="mode-compare-head">
+              <h4>2. Full-Cohort Model (85.80% Acc &mdash; Python.ipynb)</h4>
+              <span class="mode-active-pill" id="pill-mode-unfiltered" style="display:none;">Active Mode</span>
+            </div>
+            <p style="font-size:0.83rem; color:#334155; margin-bottom:8px;">
+              Keeps all <strong>299,997</strong> records by grouping <code>Continuing Education + Unemployed</code> together as <strong>Not Currently Employed (0)</strong> vs. <strong>Employed (1)</strong>.
+            </p>
+            <div class="math-box math-toggleable"><span>Class 0 = 68,738 + 74,615</span><span class="math-result">= 143,353</span></div>
+            <div class="math-box math-toggleable"><span>80/20 Split: 239,997 Train | 60,000 Test</span></div>
+            <p style="font-size:0.82rem; color:#92400e; font-weight:700; margin-bottom:0;">
+              Result: 85.80% Accuracy (&minus;4.68% vs. Filtered due to 4,272 extra False Positives)
+            </p>
+          </div>
+        </div>
+      </div>
+
       <div class="analytics-grid">
         <div class="card">
           <div class="card-header">
@@ -1587,6 +1697,12 @@
       }
     }
 
+    function toggleAnalyticsMath() {
+      const hidden = document.body.classList.toggle("hide-math");
+      const btn = document.getElementById("btn-toggle-math");
+      if (btn) btn.textContent = hidden ? "Show Math Formulas" : "Hide Math Formulas";
+    }
+
     function switchMode(mode) {
       currentMode = mode;
       document.getElementById("btn-filtered").classList.toggle("active", mode === "filtered");
@@ -1626,14 +1742,23 @@
       const correct = tp + tn;
       const predPos = tp + fp;
       const actPos = tp + fn;
+      const precDec = (m.precision / 100).toFixed(4);
+      const recDec = (m.recall / 100).toFixed(4);
       const unempLabel = currentMode === "filtered" ? "Unemployed (0)" : "Not Employed (0)";
+
+      // Dataset root-node Gini impurity example
+      const rootEmp = currentMode === "filtered" ? 156644 : 156644;
+      const rootTot = m.cleaned_rows;
+      const p1 = rootEmp / rootTot;
+      const p0 = 1 - p1;
+      const giniRoot = (1 - (p1 * p1 + p0 * p0)).toFixed(4);
 
       document.getElementById("solved-badge").textContent =
         `${total.toLocaleString()} Unseen Test Graduates (${currentMode === "filtered" ? "Filtered Mode" : "Full-Cohort Mode"})`;
 
       document.getElementById("solved-metrics-body").innerHTML = `
         <p style="font-size:0.88rem; color:#475569; margin-bottom:14px;">
-          The Confusion Matrix graph above compares the Random Forest's predictions against actual outcomes on the <strong>${total.toLocaleString()} unseen test graduates</strong> (20% holdout set). Here is how those four quadrants translate into model scores:
+          The Confusion Matrix graph above compares the Random Forest's predictions against actual outcomes on the <strong>${total.toLocaleString()} unseen test graduates</strong> (20% holdout set). Here is how those four quadrants solve into each performance score:
         </p>
         <div class="solved-grid">
           <div class="cm-outcomes">
@@ -1666,7 +1791,7 @@
                 <span class="solved-val">${m.accuracy}%</span>
               </div>
               <div class="bar-track" style="height:9px;"><div class="bar-fill-emp" style="width:${m.accuracy}%;"></div></div>
-              <div class="solved-explain"><strong>${correct.toLocaleString()}</strong> correct predictions (<code>${tp.toLocaleString()} + ${tn.toLocaleString()}</code>) out of <strong>${total.toLocaleString()}</strong> unseen graduates.</div>
+              <div class="solved-explain"><strong>${correct.toLocaleString()}</strong> correct predictions out of <strong>${total.toLocaleString()}</strong> unseen graduates.</div>
             </div>
             <div class="solved-item">
               <div class="solved-top">
@@ -1682,7 +1807,7 @@
                 <span class="solved-val">${m.recall}%</span>
               </div>
               <div class="bar-track" style="height:9px;"><div class="bar-fill-emp" style="width:${m.recall}%;"></div></div>
-              <div class="solved-explain">Out of <strong>${actPos.toLocaleString()}</strong> actually employed graduates, the model correctly captured <strong>${tp.toLocaleString()}</strong>.</div>
+              <div class="solved-explain">Out of <strong>${actPos.toLocaleString()}</strong> actually employed graduates, the model captured <strong>${tp.toLocaleString()}</strong>.</div>
             </div>
             <div class="solved-item">
               <div class="solved-top">
@@ -1695,21 +1820,59 @@
           </div>
         </div>
 
-        <details class="math-details">
-          <summary>Show Formal Equations &amp; Gini Split Reference (Optional)</summary>
+        <div class="math-toggleable" style="margin-top:18px;">
+          <h3 style="font-size:0.98rem; color:var(--primary); margin-bottom:10px;">Step-by-Step Solved Metric Equations (${currentMode === "filtered" ? "Filtered Mode" : "Full-Cohort Mode"})</h3>
           <div class="formula-grid">
             <div class="formula-card">
-              <h4>Accuracy &amp; F1-Score</h4>
-              <div class="math-box"><span>Accuracy =</span><span class="frac"><span class="num">${tp.toLocaleString()} + ${tn.toLocaleString()}</span><span class="den">${total.toLocaleString()}</span></span><span class="math-result">= ${m.accuracy}%</span></div>
-              <div class="math-box"><span>F1 = 2 &times;</span><span class="frac"><span class="num">${(m.precision / 100).toFixed(4)} &times; ${(m.recall / 100).toFixed(4)}</span><span class="den">${(m.precision / 100).toFixed(4)} + ${(m.recall / 100).toFixed(4)}</span></span><span class="math-result">= ${m.f1_score}%</span></div>
+              <h4>1. Accuracy</h4>
+              <div class="math-box"><span>Accuracy =</span><span class="frac"><span class="num">TP + TN</span><span class="den">TP + TN + FP + FN</span></span></div>
+              <div class="math-box"><span>=</span><span class="frac"><span class="num">${tp.toLocaleString()} + ${tn.toLocaleString()}</span><span class="den">${total.toLocaleString()}</span></span><span>=</span><span class="frac"><span class="num">${correct.toLocaleString()}</span><span class="den">${total.toLocaleString()}</span></span><span class="math-result">= ${m.accuracy}%</span></div>
             </div>
             <div class="formula-card">
-              <h4>Gini Impurity &amp; 30-Tree Voting</h4>
-              <p>Each tree splits nodes to minimize Gini Impurity <code>G = 1 &minus; (p<sub>1</sub><sup>2</sup> + p<sub>0</sub><sup>2</sup>)</code>, and the forest averages all <code>T = 30</code> trees:</p>
+              <h4>2. Precision</h4>
+              <div class="math-box"><span>Precision =</span><span class="frac"><span class="num">TP</span><span class="den">TP + FP</span></span></div>
+              <div class="math-box"><span>=</span><span class="frac"><span class="num">${tp.toLocaleString()}</span><span class="den">${tp.toLocaleString()} + ${fp.toLocaleString()}</span></span><span>=</span><span class="frac"><span class="num">${tp.toLocaleString()}</span><span class="den">${predPos.toLocaleString()}</span></span><span class="math-result">= ${m.precision}%</span></div>
+            </div>
+            <div class="formula-card">
+              <h4>3. Recall (Sensitivity)</h4>
+              <div class="math-box"><span>Recall =</span><span class="frac"><span class="num">TP</span><span class="den">TP + FN</span></span></div>
+              <div class="math-box"><span>=</span><span class="frac"><span class="num">${tp.toLocaleString()}</span><span class="den">${tp.toLocaleString()} + ${fn.toLocaleString()}</span></span><span>=</span><span class="frac"><span class="num">${tp.toLocaleString()}</span><span class="den">${actPos.toLocaleString()}</span></span><span class="math-result">= ${m.recall}%</span></div>
+            </div>
+            <div class="formula-card">
+              <h4>4. F1-Score</h4>
+              <div class="math-box"><span>F1 = 2 &times;</span><span class="frac"><span class="num">Precision &times; Recall</span><span class="den">Precision + Recall</span></span></div>
+              <div class="math-box"><span>= 2 &times;</span><span class="frac"><span class="num">${precDec} &times; ${recDec}</span><span class="den">${precDec} + ${recDec}</span></span><span class="math-result">= ${m.f1_score}%</span></div>
+            </div>
+          </div>
+
+          <h3 style="font-size:0.98rem; color:var(--primary); margin:18px 0 10px;">How the Random Forest Splits Features &amp; Votes</h3>
+          <div class="formula-grid">
+            <div class="formula-card">
+              <h4>A. Gini Impurity (Used in Feature Importance Graph)</h4>
+              <p>Each tree picks splits (e.g., <code>GPA &le; 3.50</code>) that minimize impurity <code>G</code>. At the root of the ${rootTot.toLocaleString()}-row dataset (<code>p<sub>1</sub> = ${p1.toFixed(4)}</code>, <code>p<sub>0</sub> = ${p0.toFixed(4)}</code>):</p>
+              <div class="math-box"><span>G = 1 &minus; (p<sub>1</sub><sup>2</sup> + p<sub>0</sub><sup>2</sup>)</span></div>
+              <div class="math-box"><span>G<sub>root</sub> = 1 &minus; (${p1.toFixed(4)}<sup>2</sup> + ${p0.toFixed(4)}<sup>2</sup>)</span><span class="math-result">= ${giniRoot}</span></div>
+            </div>
+            <div class="formula-card">
+              <h4>B. 30-Tree Ensemble Probability Voting</h4>
+              <p>Averages the employment probability <code>P<sub>t</sub></code> across all <code>T = 30</code> bootstrap Decision Trees for graduate vector <code>x</code> (predicts Employed if <code>P &ge; 50%</code>):</p>
               <div class="math-box"><span>P(Employed | x) =</span><span class="frac"><span class="num">1</span><span class="den">30</span></span><span>&sum;<sub>t=1..30</sub> P<sub>t</sub>(Employed | x)</span></div>
             </div>
           </div>
-        </details>
+
+          <div style="overflow-x:auto; margin-top:14px;">
+            <table class="doc-table">
+              <thead>
+                <tr><th>Symbol</th><th>Meaning</th><th>How It Connects to the Graphs</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>TP, TN, FP, FN</strong></td><td>True/False Positives &amp; Negatives</td><td>Read directly from the 4 quadrants of the Confusion Matrix PNG above.</td></tr>
+                <tr><td><strong>G, p<sub>1</sub>, p<sub>0</sub></strong></td><td>Gini Impurity &amp; Class Proportions</td><td>Sum of Gini reductions per feature determines the Feature Importance bar lengths.</td></tr>
+                <tr><td><strong>T, P<sub>t</sub>, x</strong></td><td>30 Decision Trees &amp; Input Vector</td><td>Each tree votes <code>P<sub>t</sub>(x)</code>; inspect individual splits in <em>Flowchart &amp; Architecture &rarr; Decision Tree</em>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       `;
     }
 
@@ -1897,6 +2060,10 @@
       `).join("");
 
       document.getElementById("analytics-chart").src = m.chart_url;
+      document.getElementById("mode-card-filtered").classList.toggle("active-mode", currentMode === "filtered");
+      document.getElementById("mode-card-unfiltered").classList.toggle("active-mode", currentMode === "unfiltered");
+      document.getElementById("pill-mode-filtered").style.display = currentMode === "filtered" ? "inline-block" : "none";
+      document.getElementById("pill-mode-unfiltered").style.display = currentMode === "unfiltered" ? "inline-block" : "none";
       renderSolvedMetrics(m);
     }
 
@@ -2164,9 +2331,8 @@
       showSavedStatus(`Saved profile for "${entry.studentLabel}" (${entry.statusLabel}, ${entry.probEmp}%).`);
       const btn = document.getElementById("btn-save-record");
       if (btn) {
-        const orig = btn.textContent;
         btn.textContent = "Saved to Records \u2713";
-        setTimeout(() => { btn.textContent = orig; }, 1500);
+        setTimeout(() => { btn.textContent = "Save Profile to Records"; }, 1500);
       }
     }
 
@@ -2359,10 +2525,11 @@
           const obj = {};
           headers.forEach((h, idx) => { obj[h] = vals[idx] ?? ""; });
 
-          const gpa = Number(obj.gpa ?? obj.cgpa);
+          const gpaStr = String(obj.gpa ?? obj.cgpa ?? "").trim();
+          const gpa = Number(gpaStr);
           const yrs = Number(obj.years_since_graduation ?? obj.years ?? 1);
           const age = Number(obj.age ?? 23);
-          if (Number.isNaN(gpa) || gpa < 0 || gpa > 4.0) { skipped++; continue; }
+          if (!gpaStr || Number.isNaN(gpa) || gpa < 0 || gpa > 4.0) { skipped++; continue; }
 
           const rawRow = {
             GPA: gpa,
@@ -2388,8 +2555,8 @@
             id: Date.now() + i,
             timestamp: new Date().toLocaleString(),
             studentLabel: (obj.student_label || obj.student_id || obj.name || `CSV Row ${i}`).trim(),
-            GPA: gpa.toFixed(2),
             ...rawRow,
+            GPA: gpa.toFixed(2),
             mode: currentMode,
             statusLabel,
             pred: out.pred,
@@ -2433,9 +2600,8 @@
 
       const markCopied = () => {
         if (!btn) return;
-        const orig = btn.textContent;
         btn.textContent = "Profile Link Copied \u2713";
-        setTimeout(() => { btn.textContent = orig; }, 1600);
+        setTimeout(() => { btn.textContent = "Copy Profile Link"; }, 1600);
       };
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
