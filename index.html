@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Graduate Employability Prediction System — Random Forest</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3ERF%3C/text%3E%3C/svg%3E" />
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
   <style>
     :root {
       --primary: #1e3a8a;
@@ -230,13 +229,13 @@
       flex-wrap: wrap;
     }
     .fsub-btn {
-      padding: 9px 16px;
+      padding: 8px 13px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.83rem;
       cursor: pointer;
     }
     .fsub-btn.active {
@@ -446,9 +445,131 @@
     }
     .tree-jump-btn:hover { background: #dbeafe; }
 
-    /* Readable Mermaid Flowchart */
-    #diag-panel-flow { justify-content: flex-start; }
-    #diag-panel-flow svg { max-width: 100%; min-width: 720px; height: auto; margin: 0 auto; }
+    /* Native HTML/CSS System Flowchart */
+    .fc-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 4px;
+    }
+    .fc-terminal {
+      padding: 9px 28px;
+      border-radius: 999px;
+      background: #1e3a8a;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: 0.03em;
+      box-shadow: 0 2px 8px rgba(30, 58, 138, 0.2);
+    }
+    .fc-arrow {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #475569;
+      line-height: 1;
+      padding: 2px 0;
+    }
+    .fc-io {
+      width: 100%;
+      max-width: 620px;
+      background: #ebf8ff;
+      border: 2px solid #3182ce;
+      border-radius: 10px;
+      padding: 12px 18px;
+      text-align: center;
+      color: #1a365d;
+      font-size: 0.9rem;
+      font-weight: 700;
+      transform: skewX(-6deg);
+    }
+    .fc-io > div { transform: skewX(6deg); }
+    .fc-io small { display: block; font-weight: 500; color: #2c5282; margin-top: 2px; font-size: 0.82rem; }
+    .fc-phase {
+      width: 100%;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px 18px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .fc-phase.p2 { border-color: #93c5fd; background: #f8fbff; }
+    .fc-phase.p3 { border-color: #86efac; background: #f7fef9; }
+    .fc-phase.p4 { border-color: #fcd34d; background: #fffdf5; }
+    .fc-phase-title {
+      align-self: flex-start;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+    .fc-phase.p3 .fc-phase-title { color: #166534; }
+    .fc-phase.p4 .fc-phase-title { color: #92400e; }
+    .fc-proc {
+      width: 100%;
+      max-width: 640px;
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 10px;
+      padding: 11px 16px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .fc-proc.highlight { background: #c6f6d5; border-color: #2f855a; color: #14532d; }
+    .fc-proc.encode { background: #e6fffa; border-color: #319795; color: #134e4a; }
+    .fc-proc small { display: block; font-weight: 500; color: #475569; margin-top: 3px; font-size: 0.81rem; }
+    .fc-decision {
+      width: 100%;
+      max-width: 440px;
+      background: #fefcbf;
+      border: 2px solid #d69e2e;
+      border-radius: 10px;
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #744210;
+    }
+    .fc-branch-grid {
+      width: 100%;
+      max-width: 720px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 680px) { .fc-branch-grid { grid-template-columns: 1fr; } }
+    .fc-branch {
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.83rem;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+    }
+    .fc-branch.yes { border-color: #86efac; background: #f0fdf4; color: #14532d; }
+    .fc-branch.no { border-color: #fca5a5; background: #fef2f2; color: #7f1d1d; }
+    .fc-branch.bypass { border-color: #cbd5e1; background: #f8fafc; color: #334155; }
+    .fc-branch-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+    .fc-branch.yes .fc-branch-tag { background: #bbf7d0; color: #166534; }
+    .fc-branch.no .fc-branch-tag { background: #fecaca; color: #991b1b; }
+    .fc-branch.bypass .fc-branch-tag { background: #e2e8f0; color: #334155; }
 
     /* Crisp 3-Layer System Architecture */
     .arch-stack { display: flex; flex-direction: column; gap: 10px; width: 100%; }
@@ -1053,65 +1174,110 @@
           <button class="fsub-btn" id="dsub-ipo" onclick="switchDiagram('ipo')">4. Conceptual Framework (IPO Model)</button>
         </div>
 
-        <!-- Diagram 1: System Flowchart -->
-        <div id="diag-panel-flow" class="diagram-stage">
-          <pre class="mermaid" id="mermaid-flow">
-flowchart TD
-    Start(["Start"]) --> Input[/"Phase 1: Collect Raw Kaggle Dataset<br/>dataset.csv (300,000 Rows, 15 Columns)"/]
+        <!-- Diagram 1: System Flowchart (Native HTML/CSS) -->
+        <div id="diag-panel-flow">
+          <div class="fc-wrap">
+            <div class="fc-terminal">Start</div>
+            <div class="fc-arrow">&darr;</div>
 
-    subgraph P2 ["PHASE 2: DATA CLEANING & PREPROCESSING"]
-        Inspect["1. Initial Data Inspection & Schema Validation"]
-        DecDup{"Duplicates or<br/>Leakage Columns?"}
-        RemDup["Remove 3 Duplicates &<br/>Drop Post-Outcome 'Salary'"]
-        CheckMiss["2. Missing & Null Value Inspection"]
-        DecMiss{"High-Null Columns<br/>or Missing Values?"}
-        DropNull["Drop 'Job_Sector' (47.8% Null / 143,353)<br/>& Impute Remaining Nulls"]
-        Outlier["3. Outlier Capping & Target Standardization<br/>Cap 5,607 GPAs > 4.0 to 4.00<br/>Binary Target: Employed (1) vs. Unemployed (0)"]
-        Encode["4. Feature Encoding<br/>Ordinal (Education, Language, Ranking)<br/>Binary (Internship) & One-Hot (Field of Study)"]
+            <div class="fc-io">
+              <div>
+                Phase 1: Collect Raw Kaggle Dataset (<code>dataset.csv</code>)
+                <small>300,000 Graduate Records &bull; 15 Columns (GPA, Education, Language, Internship, Field, Ranking, Age, Employment Status)</small>
+              </div>
+            </div>
+            <div class="fc-arrow">&darr;</div>
 
-        Inspect --> DecDup
-        DecDup -- "Yes" --> RemDup --> CheckMiss
-        DecDup -- "No" --> CheckMiss
-        CheckMiss --> DecMiss
-        DecMiss -- "Yes" --> DropNull --> Outlier
-        DecMiss -- "No" --> Outlier
-        Outlier --> Encode
-    end
+            <div class="fc-phase p2">
+              <div class="fc-phase-title">Phase 2: Data Cleaning &amp; Preprocessing</div>
+              <div class="fc-proc">1. Initial Data Inspection &amp; Schema Validation</div>
+              <div class="fc-arrow">&darr;</div>
+              <div class="fc-decision">&#9670; Duplicates or Post-Outcome Leakage Columns Present?</div>
+              <div class="fc-branch-grid">
+                <div class="fc-branch yes">
+                  <span class="fc-branch-tag">Yes</span>
+                  <div><strong>Remove 3 Duplicate Rows</strong> &amp; Drop Post-Outcome <code>Salary</code> Column (299,997 rows left)</div>
+                </div>
+                <div class="fc-branch bypass">
+                  <span class="fc-branch-tag">No</span>
+                  <div>Proceed directly to Missing &amp; Null Value Inspection</div>
+                </div>
+              </div>
+              <div class="fc-arrow">&darr;</div>
+              <div class="fc-proc">2. Missing &amp; Null Value Inspection</div>
+              <div class="fc-arrow">&darr;</div>
+              <div class="fc-decision">&#9670; High-Null Columns or Missing Values Present?</div>
+              <div class="fc-branch-grid">
+                <div class="fc-branch yes">
+                  <span class="fc-branch-tag">Yes</span>
+                  <div><strong>Drop <code>Job_Sector</code></strong> (47.8% Null / 143,353 rows) &amp; Impute Remaining Nulls (Median / Mode)</div>
+                </div>
+                <div class="fc-branch bypass">
+                  <span class="fc-branch-tag">No</span>
+                  <div>Proceed directly to Outlier Capping &amp; Target Standardization</div>
+                </div>
+              </div>
+              <div class="fc-arrow">&darr;</div>
+              <div class="fc-proc">
+                3. Outlier Capping &amp; Target Standardization
+                <small>Cap out-of-bounds GPAs &gt; 4.0 to 4.00 &bull; Binary Target: Employed (1) vs. Unemployed (0)</small>
+              </div>
+              <div class="fc-arrow">&darr;</div>
+              <div class="fc-proc encode">
+                4. Feature Encoding (12 Encoded Features)
+                <small>Ordinal: Education (1&ndash;4), Language (1&ndash;4), Uni Ranking (1&ndash;3) &bull; Binary: Internship (0/1) &bull; One-Hot: Field of Study</small>
+              </div>
+            </div>
+            <div class="fc-arrow">&darr;</div>
 
-    Input --> Inspect
+            <div class="fc-phase p3">
+              <div class="fc-phase-title">Phase 3: Random Forest Modeling &amp; Evaluation</div>
+              <div class="fc-proc">
+                Stratified 80% Training / 20% Testing Split
+                <small>Filtered Job-Market: 180,305 Train / 45,077 Test &bull; Full-Cohort: 239,997 Train / 60,000 Test</small>
+              </div>
+              <div class="fc-arrow">&darr;</div>
+              <div class="fc-proc highlight">
+                Train Random Forest Classifier
+                <small>30-Tree Browser Ensemble (Bootstrap Aggregation + Gini Impurity Splits)</small>
+              </div>
+              <div class="fc-arrow">&darr;</div>
+              <div class="fc-proc">
+                Evaluate on Unseen 20% Test Set
+                <small>Filtered Accuracy: <strong>90.48%</strong> (Precision 99.95%, F1 92.65%) &bull; Full-Cohort: <strong>85.80%</strong></small>
+              </div>
+              <div class="fc-arrow">&darr;</div>
+              <div class="fc-decision">&#9670; Is Test Accuracy &ge; 80% Acceptable?</div>
+              <div class="fc-branch-grid">
+                <div class="fc-branch yes">
+                  <span class="fc-branch-tag">Yes (90.48% / 85.80%)</span>
+                  <div>Threshold met &mdash; accept trained Random Forest ensemble &amp; proceed to Phase 4</div>
+                </div>
+                <div class="fc-branch no">
+                  <span class="fc-branch-tag">No (&lt; 80%)</span>
+                  <div>Tune Hyperparameters (<code>n_estimators</code>, <code>max_depth</code>, <code>min_samples_leaf</code>) &rarr; &#8634; Retrain Random Forest</div>
+                </div>
+              </div>
+            </div>
+            <div class="fc-arrow">&darr;</div>
 
-    subgraph P3 ["PHASE 3: RANDOM FOREST MODELING & EVALUATION"]
-        Split["Stratified 80/20 Split<br/>Filtered: 180,305 Train / 45,077 Test<br/>Full-Cohort: 239,997 Train / 60,000 Test"]
-        Train["Train Random Forest Classifier<br/>(Bootstrap Aggregation + Gini Impurity Splits)"]
-        Eval["Evaluate on Unseen Test Set<br/>Accuracy (90.48% / 85.80%), Precision, Recall, F1"]
-        DecAcc{"Accuracy >= 80%<br/>Acceptable?"}
-        Tune["Tune Hyperparameters<br/>(n_estimators, max_depth, min_samples_leaf)"]
-
-        Split --> Train --> Eval --> DecAcc
-        DecAcc -- "No" --> Tune --> Train
-    end
-
-    Encode --> Split
-
-    subgraph P4 ["PHASE 4: PREDICTION & CAREER SUPPORT OUTPUT"]
-        Feat["Extract Key Employability Factors<br/>(Random Forest Feature Importance)"]
-        Out[/"Output Binary Classification:<br/>Employed (1) vs. Unemployed (0)<br/>+ Targeted Career Counseling Insights"/]
-        Feat --> Out
-    end
-
-    DecAcc -- "Yes" --> Feat
-    Out --> EndNode(["End"])
-
-    style Start fill:#1e3a8a,stroke:#1e3a8a,color:#fff
-    style EndNode fill:#1e3a8a,stroke:#1e3a8a,color:#fff
-    style Input fill:#ebf8ff,stroke:#3182ce,color:#1a365d
-    style Out fill:#ebf8ff,stroke:#3182ce,color:#1a365d
-    style DecDup fill:#fefcbf,stroke:#d69e2e,color:#744210
-    style DecMiss fill:#fefcbf,stroke:#d69e2e,color:#744210
-    style DecAcc fill:#fefcbf,stroke:#d69e2e,color:#744210
-    style Train fill:#c6f6d5,stroke:#2f855a,color:#22543d
-    style Encode fill:#e6fffa,stroke:#319795,color:#234e52
-          </pre>
+            <div class="fc-phase p4">
+              <div class="fc-phase-title">Phase 4: Prediction &amp; Career Support Output</div>
+              <div class="fc-proc">
+                Extract Key Employability Factors
+                <small>Random Forest Feature Importance &amp; Individual Decision Tree Split Paths</small>
+              </div>
+              <div class="fc-arrow">&darr;</div>
+              <div class="fc-io">
+                <div>
+                  Output Classification: Employed (1) vs. Unemployed (0)
+                  <small>+ Employability Probability %, 30-Tree Vote Count &amp; Targeted University Career Counseling Insights</small>
+                </div>
+              </div>
+            </div>
+            <div class="fc-arrow">&darr;</div>
+            <div class="fc-terminal">End</div>
+          </div>
         </div>
 
         <!-- Diagram 2: System Architecture (Crisp 3-Layer HTML/CSS) -->
@@ -1430,31 +1596,12 @@ flowchart TD
       runPrediction();
     }
 
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: "default",
-      securityLevel: "loose",
-      flowchart: { useMaxWidth: false, htmlLabels: true, nodeSpacing: 36, rankSpacing: 44 },
-      themeVariables: { fontSize: "15px" }
-    });
-    const renderedMermaid = { flow: false };
-
-    async function renderMermaidIfNeeded(which) {
-      if (renderedMermaid[which]) return;
-      const el = document.getElementById("mermaid-" + which);
-      if (el) {
-        await mermaid.run({ nodes: [el] });
-        renderedMermaid[which] = true;
-      }
-    }
-
     function switchDiagram(which) {
       activeDiagram = which;
       ["flow", "arch", "tree", "ipo"].forEach(d => {
         document.getElementById(`dsub-${d}`).classList.toggle("active", d === which);
-        document.getElementById(`diag-panel-${d}`).style.display = d === which ? (d === "flow" ? "flex" : "block") : "none";
+        document.getElementById(`diag-panel-${d}`).style.display = d === which ? "block" : "none";
       });
-      if (which === "flow") renderMermaidIfNeeded("flow");
       if (which === "tree") renderDecisionTree();
     }
 
@@ -1463,9 +1610,8 @@ flowchart TD
         document.getElementById(`tab-${t}-btn`).classList.toggle("active", t === tab);
         document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
       });
-      if (tab === "flowchart") {
-        if (activeDiagram === "flow") renderMermaidIfNeeded("flow");
-        if (activeDiagram === "tree") renderDecisionTree();
+      if (tab === "flowchart" && activeDiagram === "tree") {
+        renderDecisionTree();
       }
     }
 
