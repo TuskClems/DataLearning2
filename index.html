@@ -358,6 +358,307 @@
       text-decoration: none;
     }
     .dl-link:hover { background: #dbeafe; }
+
+    /* Solved Metrics & Graph Walkthrough */
+    .solved-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 8px;
+    }
+    @media (max-width: 900px) { .solved-grid { grid-template-columns: 1fr; } }
+    .cm-outcomes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 540px) { .cm-outcomes { grid-template-columns: 1fr; } }
+    .cm-cell {
+      border-radius: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+    }
+    .cm-cell.good { background: #f0fdf4; border-color: #bbf7d0; }
+    .cm-cell.warn { background: #fffbeb; border-color: #fde68a; }
+    .cm-cell.bad { background: #fef2f2; border-color: #fecaca; }
+    .cm-tag { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .cm-num { font-size: 1.25rem; font-weight: 800; color: var(--text); margin: 2px 0; }
+    .cm-desc { font-size: 0.79rem; color: #475569; line-height: 1.38; }
+
+    .solved-bars { display: flex; flex-direction: column; gap: 12px; }
+    .solved-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+    }
+    .solved-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 5px; }
+    .solved-title { font-size: 0.9rem; font-weight: 700; color: var(--primary); }
+    .solved-val { font-size: 1rem; font-weight: 800; color: var(--success); }
+    .solved-explain { font-size: 0.8rem; color: #475569; margin-top: 5px; }
+
+    details.math-details {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      padding: 10px 14px;
+    }
+    details.math-details summary {
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--primary);
+      user-select: none;
+    }
+    details.math-details[open] summary { margin-bottom: 12px; }
+
+    /* Ensemble Vote Box in Predictor */
+    .vote-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+    .vote-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .tree-jump-btn {
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tree-jump-btn:hover { background: #dbeafe; }
+
+    /* Readable Mermaid Flowchart */
+    #diag-panel-flow { justify-content: flex-start; }
+    #diag-panel-flow svg { max-width: 100%; min-width: 720px; height: auto; margin: 0 auto; }
+
+    /* Crisp 3-Layer System Architecture */
+    .arch-stack { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+    .arch-layer {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: #fff;
+    }
+    .arch-layer.l1 { border-color: #93c5fd; background: #f8fbff; }
+    .arch-layer.l2 { border-color: #86efac; background: #f7fef9; }
+    .arch-layer.l3 { border-color: #fcd34d; background: #fffdf5; }
+    .arch-layer-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .arch-layer.l1 .arch-layer-title { color: #1e40af; }
+    .arch-layer.l2 .arch-layer-title { color: #166534; }
+    .arch-layer.l3 .arch-layer-title { color: #92400e; }
+    .arch-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .arch-row.two-col {
+      grid-template-columns: 1fr auto 1fr;
+    }
+    @media (max-width: 860px) {
+      .arch-row, .arch-row.two-col { grid-template-columns: 1fr; }
+      .arch-h-arrow { transform: rotate(90deg); justify-self: center; }
+    }
+    .arch-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .arch-card h4 { font-size: 0.94rem; color: var(--text); margin-bottom: 6px; }
+    .arch-card p, .arch-card li { font-size: 0.82rem; color: #475569; line-height: 1.42; }
+    .arch-card ul { margin-left: 16px; margin-top: 4px; }
+    .arch-h-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #475569;
+      padding: 0 2px;
+    }
+    .arch-flow-strip {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 4px 8px;
+    }
+    .arch-flow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* Interactive Decision Tree Explorer */
+    .dt-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .dt-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+    .dt-controls .field { min-width: 210px; }
+    .dt-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .dt-pill {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+    }
+    .dt-pill.active-pill { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+    .dt-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding: 18px 12px 24px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .dt-tree { display: inline-block; min-width: 100%; text-align: center; }
+    .dt-tree ul {
+      padding-top: 22px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      list-style: none;
+    }
+    .dt-tree li {
+      text-align: center;
+      list-style-type: none;
+      position: relative;
+      padding: 22px 8px 0 8px;
+    }
+    .dt-tree li::before, .dt-tree li::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 50%;
+      border-top: 2px solid #cbd5e1;
+      width: 50%;
+      height: 22px;
+    }
+    .dt-tree li::after {
+      right: auto;
+      left: 50%;
+      border-left: 2px solid #cbd5e1;
+    }
+    .dt-tree li:only-child::after, .dt-tree li:only-child::before { display: none; }
+    .dt-tree li:only-child { padding-top: 0; }
+    .dt-tree li:first-child::before, .dt-tree li:last-child::after { border: 0 none; }
+    .dt-tree li:last-child::before { border-right: 2px solid #cbd5e1; border-radius: 0 6px 0 0; }
+    .dt-tree li:first-child::after { border-radius: 6px 0 0 0; }
+    .dt-tree ul ul::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      border-left: 2px solid #cbd5e1;
+      width: 0;
+      height: 22px;
+    }
+    .dt-tree > ul { padding-top: 0; }
+    .dt-tree > ul > li { padding-top: 0; }
+    .dt-edge-lbl {
+      display: inline-block;
+      margin-bottom: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .dt-edge-lbl.active-edge {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .dt-node {
+      display: inline-block;
+      min-width: 162px;
+      max-width: 210px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 11px;
+      text-align: left;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .dt-node.leaf-emp { border-color: #86efac; background: #f0fdf4; }
+    .dt-node.leaf-unemp { border-color: #fca5a5; background: #fef2f2; }
+    .dt-node.active-node {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+    }
+    .dt-node-badges { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 4px; }
+    .dt-badge {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .dt-active-tag {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #2563eb;
+      color: #fff;
+    }
+    .dt-q { font-size: 0.82rem; font-weight: 700; color: var(--text); line-height: 1.3; margin-bottom: 6px; }
+    .dt-prob { font-size: 0.75rem; font-weight: 700; color: #334155; margin-bottom: 3px; }
+    .dt-mini-track { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .dt-mini-fill-emp { height: 100%; background: #16a34a; }
+    .dt-mini-fill-unemp { height: 100%; background: #dc2626; }
     footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 12px 0 28px; }
   </style>
 </head>
@@ -380,7 +681,6 @@
       <button class="tab-btn active" id="tab-predict-btn" onclick="switchTab('predict')">Live Employability Predictor</button>
       <button class="tab-btn" id="tab-analytics-btn" onclick="switchTab('analytics')">Data Cleaning &amp; Model Analytics</button>
       <button class="tab-btn" id="tab-flowchart-btn" onclick="switchTab('flowchart')">Flowchart &amp; Architecture</button>
-      <button class="tab-btn" id="tab-formulas-btn" onclick="switchTab('formulas')">Formulas &amp; Math (2 Evaluators)</button>
       <button class="tab-btn" id="tab-docs-btn" onclick="switchTab('docs')">Documentation &amp; Sources</button>
     </div>
   </nav>
@@ -521,6 +821,16 @@
               </div>
             </div>
 
+            <div class="vote-box">
+              <div class="vote-header">
+                <span id="ensemble-vote-txt">30-Tree Ensemble Vote: --</span>
+                <button type="button" class="tree-jump-btn" onclick="openDecisionTree()">Explore Decision Tree &rarr;</button>
+              </div>
+              <div class="bar-track" style="height:8px;">
+                <div id="ensemble-vote-bar" class="bar-fill-emp" style="width: 0%;"></div>
+              </div>
+            </div>
+
             <div class="recs-title">Targeted University Career Counseling &amp; Interventions</div>
             <ul id="recs-list" class="recs-list"></ul>
           </div>
@@ -553,6 +863,14 @@
         <img id="analytics-chart" class="chart-img" src="300k_random_forest_charts.png" alt="Random Forest Evaluation Charts" />
       </div>
 
+      <div class="card" id="solved-metrics-card" style="margin-bottom:22px;">
+        <div class="card-header">
+          <h2 id="solved-heading">Reading the Confusion Matrix Graph &amp; Solved Metrics</h2>
+          <span class="engine-badge" id="solved-badge">45,077 Unseen Test Graduates</span>
+        </div>
+        <div id="solved-metrics-body"></div>
+      </div>
+
       <div class="card" style="margin-bottom:22px;">
         <div class="card-header">
           <h2>Per-Class Metrics &amp; Baseline Comparison (Random Forest 90.35% vs. Logistic Regression 85.42%)</h2>
@@ -579,7 +897,8 @@
         <div class="formula-subtabs">
           <button class="fsub-btn active" id="dsub-flow" onclick="switchDiagram('flow')">1. System Flowchart (With Data Cleaning)</button>
           <button class="fsub-btn" id="dsub-arch" onclick="switchDiagram('arch')">2. System Architecture (Figure 4)</button>
-          <button class="fsub-btn" id="dsub-ipo" onclick="switchDiagram('ipo')">3. Conceptual Framework (IPO Model)</button>
+          <button class="fsub-btn" id="dsub-tree" onclick="switchDiagram('tree')">3. Random Forest Decision Tree (Interactive)</button>
+          <button class="fsub-btn" id="dsub-ipo" onclick="switchDiagram('ipo')">4. Conceptual Framework (IPO Model)</button>
         </div>
 
         <!-- Diagram 1: System Flowchart -->
@@ -643,42 +962,128 @@ flowchart TD
           </pre>
         </div>
 
-        <!-- Diagram 2: System Architecture -->
-        <div id="diag-panel-arch" class="diagram-stage" style="display:none;">
-          <pre class="mermaid" id="mermaid-arch">
-flowchart LR
-    subgraph L1 ["PRESENTATION LAYER"]
-        User["University Career Counselors,<br/>Admins & Graduating Students<br/>(Web Browser)"]
-        CDN["GitHub Pages HTTPS Hosting<br/>tuskclems.github.io/DataLearning2"]
-        CDN -. "Serves Static App" .-> User
-    end
+        <!-- Diagram 2: System Architecture (Crisp 3-Layer HTML/CSS) -->
+        <div id="diag-panel-arch" style="display:none;">
+          <div class="arch-stack">
+            <div class="arch-layer l1">
+              <div class="arch-layer-title">
+                <span>Layer 1 &mdash; Presentation &amp; Hosting Layer (Client Browser + CDN)</span>
+                <span>HTTPS Static Delivery</span>
+              </div>
+              <div class="arch-row two-col">
+                <div class="arch-card">
+                  <h4>University End-Users (Web Browser)</h4>
+                  <p>Career Counselors, Program Chairs, Administrators &amp; Graduating Students on Desktop or Mobile.</p>
+                </div>
+                <div class="arch-h-arrow">&harr;</div>
+                <div class="arch-card">
+                  <h4>GitHub Pages Static Hosting (CDN)</h4>
+                  <p>Serves <code>index.html</code>, evaluation PNG charts, and <code>models/rf_browser_models.json</code> from <code>tuskclems.github.io/DataLearning2</code> with zero server latency.</p>
+                </div>
+              </div>
+            </div>
 
-    subgraph L2 ["WEB APPLICATION & VALIDATION LAYER"]
-        Form["1. Interactive Input Form<br/>+ Strict Validation & Error Handling<br/>(GPA 0-4, Age 18-55, Years 0-15)"]
-        Prep["2. Real-Time Feature Encoder<br/>Ordinal, Binary & One-Hot Vector x"]
-        Dash["3. Prediction & Analytics Dashboard<br/>Probability Bars, Risk Level,<br/>Career Advice & Math Evaluators"]
-        Form --> Prep
-    end
+            <div class="arch-flow-strip">
+              <span class="arch-flow-pill">&darr; Graduate Profile Input (8 Fields)</span>
+              <span class="arch-flow-pill">&uarr; Classification, Probability %, Tree Path &amp; Career Advice</span>
+            </div>
 
-    subgraph L3 ["ML ENGINE & DATA LAYER"]
-        DB[("300K Kaggle Dataset<br/>dataset.csv")]
-        TrainNB["Offline Training Pipeline<br/>Python.ipynb + Scikit-Learn<br/>(RF vs. Logistic Reg. Baseline)"]
-        Model["Serialized Random Forest<br/>rf_browser_models.json<br/>(Decision Tree Ensembles)"]
-        DB --> TrainNB --> Model
-    end
+            <div class="arch-layer l2">
+              <div class="arch-layer-title">
+                <span>Layer 2 &mdash; Web Application &amp; Validation Layer (Client-Side JS Engine)</span>
+                <span>Real-Time Browser Execution</span>
+              </div>
+              <div class="arch-row">
+                <div class="arch-card">
+                  <h4>1. Input Form &amp; Guardrails</h4>
+                  <ul>
+                    <li>Collects GPA, Education, Language, Internship, Field, Ranking, Years &amp; Age</li>
+                    <li>Strict bounds validation (<code>GPA 0&ndash;4</code>, <code>Age 18&ndash;55</code>, <code>Years 0&ndash;15</code>) + 3 presets</li>
+                  </ul>
+                </div>
+                <div class="arch-h-arrow">&rarr;</div>
+                <div class="arch-card">
+                  <h4>2. Real-Time Feature Encoder</h4>
+                  <ul>
+                    <li>Ordinal maps: Education (<code>1&ndash;4</code>), Language (<code>1&ndash;4</code>), Ranking (<code>1&ndash;3</code>)</li>
+                    <li>Binary Internship (<code>0/1</code>) + One-Hot Field of Study</li>
+                    <li>Builds 12-element vector <code>x</code></li>
+                  </ul>
+                </div>
+                <div class="arch-h-arrow">&rarr;</div>
+                <div class="arch-card">
+                  <h4>3. Decision-Support Dashboard</h4>
+                  <ul>
+                    <li>Dual-mode switcher (Filtered vs. Full-Cohort)</li>
+                    <li>30-Tree probability averaging + vote count</li>
+                    <li>Interactive Decision Tree &amp; Analytics charts</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
 
-    User -- "Enters Profile" --> Form
-    Prep -- "Feature Vector x" --> Model
-    Model -- "Employed / Unemployed + Prob %" --> Dash
-    Dash -- "Displays Results" --> User
+            <div class="arch-flow-strip">
+              <span class="arch-flow-pill">&darr; 12-Feature Vector x</span>
+              <span class="arch-flow-pill">&uarr; 30-Tree Ensemble Probability Votes</span>
+            </div>
 
-    style User fill:#ebf8ff,stroke:#3182ce,color:#1a365d
-    style Form fill:#f0fff4,stroke:#2f855a,color:#22543d
-    style Prep fill:#c6f6d5,stroke:#2f855a,color:#22543d
-    style Dash fill:#f0fff4,stroke:#2f855a,color:#22543d
-    style TrainNB fill:#fefcbf,stroke:#b7791f,color:#744210
-    style Model fill:#fed7d7,stroke:#c53030,color:#742a2a
-          </pre>
+            <div class="arch-layer l3">
+              <div class="arch-layer-title">
+                <span>Layer 3 &mdash; Machine Learning &amp; Data Layer (Offline Training &rarr; Browser JSON)</span>
+                <span>Scikit-Learn &rarr; JSON</span>
+              </div>
+              <div class="arch-row">
+                <div class="arch-card">
+                  <h4>300K Kaggle Dataset (<code>dataset.csv</code>)</h4>
+                  <p>300,000 historical graduate records across education, language skill, internship experience, GPA, and employment outcomes.</p>
+                </div>
+                <div class="arch-h-arrow">&rarr;</div>
+                <div class="arch-card">
+                  <h4>Offline Training Pipeline (<code>Python.ipynb</code>)</h4>
+                  <ul>
+                    <li>Removes 3 duplicates &amp; drops <code>Salary</code> / <code>Job_Sector</code></li>
+                    <li>Caps out-of-bounds GPA to <code>[0.0, 4.0]</code></li>
+                    <li>80/20 Stratified Split &amp; Logistic Regression baseline</li>
+                  </ul>
+                </div>
+                <div class="arch-h-arrow">&rarr;</div>
+                <div class="arch-card">
+                  <h4>Serialized Forest (<code>rf_browser_models.json</code>)</h4>
+                  <ul>
+                    <li>Dual 30-tree Random Forest ensembles</li>
+                    <li>Filtered Job-Market (<strong>90.48%</strong>) &amp; Full-Cohort (<strong>85.80%</strong>)</li>
+                    <li>Gini impurity splits traversed directly in browser JS</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diagram 3: Interactive Decision Tree -->
+        <div id="diag-panel-tree" style="display:none;">
+          <div class="dt-toolbar">
+            <div class="dt-controls">
+              <div class="field">
+                <label for="tree-idx-select">Decision Tree in Ensemble (30 Trees)</label>
+                <select id="tree-idx-select" onchange="renderDecisionTree()"></select>
+              </div>
+              <div class="field">
+                <label for="tree-depth-select">Visible Depth Levels</label>
+                <select id="tree-depth-select" onchange="renderDecisionTree()">
+                  <option value="3" selected>Top 3 Levels (Clear Overview)</option>
+                  <option value="4">Top 4 Levels (Detailed Splits)</option>
+                </select>
+              </div>
+            </div>
+            <div class="dt-pills" id="dt-summary-pills"></div>
+          </div>
+          <p style="font-size:0.84rem; color:#475569; margin-bottom:12px;">
+            Each Random Forest model combines <strong>30 Decision Trees</strong> trained on bootstrap samples of the dataset. Highlighted nodes show the exact decision path taken for your current profile in the <strong>Live Employability Predictor</strong> tab.
+          </p>
+          <div class="dt-scroll">
+            <div class="dt-tree" id="dt-tree-container"></div>
+          </div>
         </div>
 
         <!-- Diagram 3: IPO Conceptual Framework -->
@@ -731,213 +1136,6 @@ flowchart LR
             </div>
           </div>
           <div class="ipo-feedback">&larr; Feedback Loop: Continuous Model Retraining with New Tracer Studies &amp; Curriculum Refinement &larr;</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: FORMULAS & MATH (2 EVALUATORS) -->
-    <section id="tab-formulas" class="tab-panel">
-      <div class="formula-subtabs">
-        <button class="fsub-btn active" id="fsub-filtered" onclick="switchFormulaEval('filtered')">Evaluator 1: Filtered Job-Market Model (90.48% Acc — 45,077 Test)</button>
-        <button class="fsub-btn" id="fsub-unfiltered" onclick="switchFormulaEval('unfiltered')">Evaluator 2: Full-Cohort Model / Teammate Notebook (85.80% Acc — 60,000 Test)</button>
-      </div>
-
-      <!-- EVALUATOR 1: FILTERED (90.48%) -->
-      <div id="eval-panel-filtered">
-        <div class="card doc-section">
-          <div class="card-header">
-            <h2>Evaluator 1 — Filtered Job-Market Confusion Matrix (45,077 Unseen Graduates)</h2>
-          </div>
-          <p>Excludes <code>Continuing Education</code> (74,615 grad-school rows) so the classifier strictly evaluates active job-seekers: <strong>Employed (1)</strong> vs. <strong>Unemployed (0)</strong>.</p>
-          <div style="overflow-x:auto;">
-            <table class="doc-table">
-              <thead>
-                <tr><th>Actual &darr; / Predicted &rarr;</th><th>Predicted Unemployed (0)</th><th>Predicted Employed (1)</th><th>Row Total</th></tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Actual Unemployed (0)</strong></td>
-                  <td style="background:#dcfce7;"><strong>TN = 13,735</strong> (30.5%)</td>
-                  <td style="background:#fee2e2;"><strong>FP = 13</strong> (0.03%)</td>
-                  <td><strong>13,748</strong></td>
-                </tr>
-                <tr>
-                  <td><strong>Actual Employed (1)</strong></td>
-                  <td style="background:#fee2e2;"><strong>FN = 4,278</strong> (9.5%)</td>
-                  <td style="background:#dcfce7;"><strong>TP = 27,051</strong> (60.0%)</td>
-                  <td><strong>31,329</strong></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card doc-section">
-          <div class="card-header">
-            <h2>Evaluator 1 — Step-by-Step Metric Solutions (90.48% Accuracy)</h2>
-          </div>
-          <div class="formula-grid">
-            <div class="formula-card">
-              <h4>Accuracy</h4>
-              <div class="math-box"><span>Accuracy =</span><span class="frac"><span class="num">TP + TN</span><span class="den">TP + TN + FP + FN</span></span></div>
-              <div class="math-box"><span>=</span><span class="frac"><span class="num">27,051 + 13,735</span><span class="den">45,077</span></span><span>=</span><span class="frac"><span class="num">40,786</span><span class="den">45,077</span></span><span class="math-result">= 90.48%</span></div>
-            </div>
-            <div class="formula-card">
-              <h4>Precision</h4>
-              <div class="math-box"><span>Precision =</span><span class="frac"><span class="num">TP</span><span class="den">TP + FP</span></span></div>
-              <div class="math-box"><span>=</span><span class="frac"><span class="num">27,051</span><span class="den">27,051 + 13</span></span><span>=</span><span class="frac"><span class="num">27,051</span><span class="den">27,064</span></span><span class="math-result">= 99.95%</span></div>
-            </div>
-            <div class="formula-card">
-              <h4>Recall</h4>
-              <div class="math-box"><span>Recall =</span><span class="frac"><span class="num">TP</span><span class="den">TP + FN</span></span></div>
-              <div class="math-box"><span>=</span><span class="frac"><span class="num">27,051</span><span class="den">27,051 + 4,278</span></span><span>=</span><span class="frac"><span class="num">27,051</span><span class="den">31,329</span></span><span class="math-result">= 86.34%</span></div>
-            </div>
-            <div class="formula-card">
-              <h4>F1-Score</h4>
-              <div class="math-box"><span>F1 = 2 &times;</span><span class="frac"><span class="num">Precision &times; Recall</span><span class="den">Precision + Recall</span></span></div>
-              <div class="math-box"><span>= 2 &times;</span><span class="frac"><span class="num">0.9995 &times; 0.8634</span><span class="den">0.9995 + 0.8634</span></span><span class="math-result">= 92.65%</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- EVALUATOR 2: FULL-COHORT / TEAMMATE NOTEBOOK (85.80%) -->
-      <div id="eval-panel-unfiltered" style="display:none;">
-        <div class="card doc-section">
-          <div class="card-header">
-            <h2>Evaluator 2 — Full-Cohort Confusion Matrix (60,000 Unseen Graduates)</h2>
-          </div>
-          <p>Retains all <strong>299,997</strong> deduplicated records by grouping <code>Continuing Education</code> together with <code>Unemployed</code> as <strong>Not Currently Employed (0)</strong> vs. <strong>Employed (1)</strong> (matching teammate's <code>Python.ipynb</code>).</p>
-          <div style="overflow-x:auto;">
-            <table class="doc-table">
-              <thead>
-                <tr><th>Actual &darr; / Predicted &rarr;</th><th>Predicted Not Employed (0)</th><th>Predicted Employed (1)</th><th>Row Total</th></tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Actual Not Employed (0)</strong></td>
-                  <td style="background:#dcfce7;"><strong>TN = 24,386</strong> (40.6%)</td>
-                  <td style="background:#fee2e2;"><strong>FP = 4,285</strong> (7.1%)</td>
-                  <td><strong>28,671</strong></td>
-                </tr>
-                <tr>
-                  <td><strong>Actual Employed (1)</strong></td>
-                  <td style="background:#fee2e2;"><strong>FN = 4,233</strong> (7.1%)</td>
-                  <td style="background:#dcfce7;"><strong>TP = 27,096</strong> (45.2%)</td>
-                  <td><strong>31,329</strong></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card doc-section">
-          <div class="card-header">
-            <h2>Evaluator 2 — Step-by-Step Metric Solutions (85.80% Accuracy)</h2>
-          </div>
-          <div class="formula-grid">
-            <div class="formula-card">
-              <h4>Accuracy</h4>
-              <div class="math-box"><span>Accuracy =</span><span class="frac"><span class="num">TP + TN</span><span class="den">TP + TN + FP + FN</span></span></div>
-              <div class="math-box"><span>=</span><span class="frac"><span class="num">27,096 + 24,386</span><span class="den">60,000</span></span><span>=</span><span class="frac"><span class="num">51,482</span><span class="den">60,000</span></span><span class="math-result">= 85.80%</span></div>
-            </div>
-            <div class="formula-card">
-              <h4>Precision</h4>
-              <div class="math-box"><span>Precision =</span><span class="frac"><span class="num">TP</span><span class="den">TP + FP</span></span></div>
-              <div class="math-box"><span>=</span><span class="frac"><span class="num">27,096</span><span class="den">27,096 + 4,285</span></span><span>=</span><span class="frac"><span class="num">27,096</span><span class="den">31,381</span></span><span class="math-result">= 86.35%</span></div>
-            </div>
-            <div class="formula-card">
-              <h4>Recall</h4>
-              <div class="math-box"><span>Recall =</span><span class="frac"><span class="num">TP</span><span class="den">TP + FN</span></span></div>
-              <div class="math-box"><span>=</span><span class="frac"><span class="num">27,096</span><span class="den">27,096 + 4,233</span></span><span>=</span><span class="frac"><span class="num">27,096</span><span class="den">31,329</span></span><span class="math-result">= 86.49%</span></div>
-            </div>
-            <div class="formula-card">
-              <h4>F1-Score</h4>
-              <div class="math-box"><span>F1 = 2 &times;</span><span class="frac"><span class="num">Precision &times; Recall</span><span class="den">Precision + Recall</span></span></div>
-              <div class="math-box"><span>= 2 &times;</span><span class="frac"><span class="num">0.8635 &times; 0.8649</span><span class="den">0.8635 + 0.8649</span></span><span class="math-result">= 86.42%</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- PARAMETER LEGEND: WHERE TP, TN, FP, FN, G, T, x COME FROM -->
-      <div class="card doc-section">
-        <div class="card-header">
-          <h2>Parameter Guide: Where TP, TN, FP, FN, G &amp; T Come From</h2>
-        </div>
-        <p><strong>Where do the numbers come from?</strong> After Data Cleaning, the dataset is split <strong>80% Training / 20% Testing</strong>. Random Forest learns only from the 80% Training Set. We then hide the real answers of the 20% Test Set (45,077 or 60,000 unseen graduates), run predictions, and compare each prediction against the actual historical outcome using <code>confusion_matrix(y_test, y_pred)</code>.</p>
-        <div style="overflow-x:auto;">
-          <table class="doc-table">
-            <thead>
-              <tr>
-                <th>Symbol</th>
-                <th>Full Name</th>
-                <th>Meaning in Graduate Employability</th>
-                <th>Impact on University Career Support</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>TP</strong></td>
-                <td>True Positive</td>
-                <td>Predicted <strong>Employed (1)</strong> &amp; Actually <strong>Employed (1)</strong></td>
-                <td><strong>Correct:</strong> Accurately identifies job-ready graduates.</td>
-              </tr>
-              <tr>
-                <td><strong>TN</strong></td>
-                <td>True Negative</td>
-                <td>Predicted <strong>Unemployed (0)</strong> &amp; Actually <strong>Unemployed (0)</strong></td>
-                <td><strong>Correct:</strong> Successfully flags at-risk students for early career counseling.</td>
-              </tr>
-              <tr>
-                <td><strong>FP</strong></td>
-                <td>False Positive</td>
-                <td>Predicted <strong>Employed (1)</strong>, Actually <strong>Unemployed (0)</strong></td>
-                <td><strong>False Alarm:</strong> An at-risk student is missed (Evaluator 1 makes only 13 of these out of 45,077!).</td>
-              </tr>
-              <tr>
-                <td><strong>FN</strong></td>
-                <td>False Negative</td>
-                <td>Predicted <strong>Unemployed (0)</strong>, Actually <strong>Employed (1)</strong></td>
-                <td><strong>Over-Cautious:</strong> Safer error — the university provides extra counseling to a student who still gets hired.</td>
-              </tr>
-              <tr>
-                <td><strong>G, p</strong></td>
-                <td>Gini Impurity &amp; Class Proportions</td>
-                <td><code>p<sub>Employed</sub></code> &amp; <code>p<sub>Unemployed</sub></code> are class ratios inside a tree node.</td>
-                <td><code>G = 0</code> means a 100% pure split. Trees choose feature thresholds that minimize <code>G</code>.</td>
-              </tr>
-              <tr>
-                <td><strong>T, x, P<sub>t</sub></strong></td>
-                <td>Trees, Profile Vector &amp; Tree Probability</td>
-                <td><code>T</code> = total Decision Trees (<code>n_estimators</code>); <code>x</code> = graduate input features; <code>P<sub>t</sub></code> = tree <em>t</em>'s probability.</td>
-                <td>Averaging all <code>T</code> trees reduces overfitting and stabilizes predictions.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- CORE RANDOM FOREST FORMULAS (SHARED) -->
-      <div class="card doc-section">
-        <div class="card-header">
-          <h2>Core Random Forest Algorithm Formulas (Used by Both Evaluators)</h2>
-        </div>
-        <div class="formula-grid">
-          <div class="formula-card">
-            <h4>A. Gini Impurity (How Each Tree Splits Features)</h4>
-            <p>Measures node purity at every decision split (e.g., <code>GPA &le; 3.00</code>). A Gini score of <strong>0</strong> means a 100% pure class split.</p>
-            <div class="math-box"><span>G = 1 &minus; ( p<sub>Employed</sub><sup>2</sup> + p<sub>Unemployed</sub><sup>2</sup> )</span></div>
-          </div>
-          <div class="formula-card">
-            <h4>B. Ensemble Probability Averaging (Bagging &amp; Voting)</h4>
-            <p>Trains <strong>T</strong> independent Decision Trees on bootstrap samples and averages their predicted probabilities for input profile <em>x</em>:</p>
-            <div class="math-box">
-              <span>P(Employed | x) =</span>
-              <span class="frac"><span class="num">1</span><span class="den">T</span></span>
-              <span>&sum;<sub>t=1..T</sub> P<sub>t</sub>(Employed | x)</span>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -1005,6 +1203,9 @@ flowchart LR
     let currentMode = "filtered";
     let allMeta = {};
     let allModels = {};
+    let lastVector = [];
+    let lastPredResult = null;
+    let activeDiagram = "flow";
 
     function evalTree(tree, vec) {
       let node = 0;
@@ -1018,9 +1219,20 @@ flowchart LR
     function predictRF(modelBundle, rowDict) {
       const vec = modelBundle.feature_columns.map(col => Number(rowDict[col] || 0));
       let sumProb1 = 0;
-      for (const tree of modelBundle.trees) sumProb1 += evalTree(tree, vec);
+      let votesEmp = 0;
+      const perTreeProbs = [];
+      for (const tree of modelBundle.trees) {
+        const p = evalTree(tree, vec);
+        sumProb1 += p;
+        if (p >= 0.5) votesEmp++;
+        perTreeProbs.push(p);
+      }
       const probEmp = (sumProb1 / modelBundle.trees.length) * 100;
       return {
+        vec,
+        perTreeProbs,
+        votesEmp,
+        totalTrees: modelBundle.trees.length,
         probEmp: Math.round(probEmp * 10) / 10,
         probUnemp: Math.round((100 - probEmp) * 10) / 10,
         pred: probEmp >= 50 ? 1 : 0
@@ -1045,20 +1257,18 @@ flowchart LR
       currentMode = mode;
       document.getElementById("btn-filtered").classList.toggle("active", mode === "filtered");
       document.getElementById("btn-unfiltered").classList.toggle("active", mode === "unfiltered");
-      switchFormulaEval(mode);
       renderInfo();
       runPrediction();
     }
 
-    function switchFormulaEval(mode) {
-      document.getElementById("fsub-filtered").classList.toggle("active", mode === "filtered");
-      document.getElementById("fsub-unfiltered").classList.toggle("active", mode === "unfiltered");
-      document.getElementById("eval-panel-filtered").style.display = mode === "filtered" ? "block" : "none";
-      document.getElementById("eval-panel-unfiltered").style.display = mode === "unfiltered" ? "block" : "none";
-    }
-
-    mermaid.initialize({ startOnLoad: false, theme: "default", securityLevel: "loose" });
-    const renderedMermaid = { flow: false, arch: false };
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: "default",
+      securityLevel: "loose",
+      flowchart: { useMaxWidth: false, htmlLabels: true, nodeSpacing: 36, rankSpacing: 44 },
+      themeVariables: { fontSize: "15px" }
+    });
+    const renderedMermaid = { flow: false };
 
     async function renderMermaidIfNeeded(which) {
       if (renderedMermaid[which]) return;
@@ -1070,19 +1280,271 @@ flowchart LR
     }
 
     function switchDiagram(which) {
-      ["flow", "arch", "ipo"].forEach(d => {
+      activeDiagram = which;
+      ["flow", "arch", "tree", "ipo"].forEach(d => {
         document.getElementById(`dsub-${d}`).classList.toggle("active", d === which);
-        document.getElementById(`diag-panel-${d}`).style.display = d === which ? (d === "ipo" ? "block" : "flex") : "none";
+        document.getElementById(`diag-panel-${d}`).style.display = d === which ? (d === "flow" ? "flex" : "block") : "none";
       });
-      if (which === "flow" || which === "arch") renderMermaidIfNeeded(which);
+      if (which === "flow") renderMermaidIfNeeded("flow");
+      if (which === "tree") renderDecisionTree();
     }
 
     function switchTab(tab) {
-      ["predict", "analytics", "flowchart", "formulas", "docs"].forEach(t => {
+      ["predict", "analytics", "flowchart", "docs"].forEach(t => {
         document.getElementById(`tab-${t}-btn`).classList.toggle("active", t === tab);
         document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
       });
-      if (tab === "flowchart") renderMermaidIfNeeded("flow");
+      if (tab === "flowchart") {
+        if (activeDiagram === "flow") renderMermaidIfNeeded("flow");
+        if (activeDiagram === "tree") renderDecisionTree();
+      }
+    }
+
+    function openDecisionTree() {
+      switchTab("flowchart");
+      switchDiagram("tree");
+    }
+
+    function renderSolvedMetrics(m) {
+      const { tp, tn, fp, fn } = m.cm;
+      const total = m.test_rows;
+      const correct = tp + tn;
+      const predPos = tp + fp;
+      const actPos = tp + fn;
+      const unempLabel = currentMode === "filtered" ? "Unemployed (0)" : "Not Employed (0)";
+
+      document.getElementById("solved-badge").textContent =
+        `${total.toLocaleString()} Unseen Test Graduates (${currentMode === "filtered" ? "Filtered Mode" : "Full-Cohort Mode"})`;
+
+      document.getElementById("solved-metrics-body").innerHTML = `
+        <p style="font-size:0.88rem; color:#475569; margin-bottom:14px;">
+          The Confusion Matrix graph above compares the Random Forest's predictions against actual outcomes on the <strong>${total.toLocaleString()} unseen test graduates</strong> (20% holdout set). Here is how those four quadrants translate into model scores:
+        </p>
+        <div class="solved-grid">
+          <div class="cm-outcomes">
+            <div class="cm-cell good">
+              <div class="cm-tag">True Positive (TP)</div>
+              <div class="cm-num">${tp.toLocaleString()}</div>
+              <div class="cm-desc">Predicted <strong>Employed</strong> &amp; actually Employed (${((tp / total) * 100).toFixed(1)}%). Accurately identifies job-ready graduates.</div>
+            </div>
+            <div class="cm-cell good">
+              <div class="cm-tag">True Negative (TN)</div>
+              <div class="cm-num">${tn.toLocaleString()}</div>
+              <div class="cm-desc">Predicted <strong>${unempLabel}</strong> &amp; actually ${unempLabel} (${((tn / total) * 100).toFixed(1)}%). Flags at-risk students early.</div>
+            </div>
+            <div class="cm-cell bad">
+              <div class="cm-tag">False Positive (FP)</div>
+              <div class="cm-num">${fp.toLocaleString()}</div>
+              <div class="cm-desc">Predicted Employed, actually ${unempLabel} (${((fp / total) * 100).toFixed(2)}%). Missed at-risk cases.</div>
+            </div>
+            <div class="cm-cell warn">
+              <div class="cm-tag">False Negative (FN)</div>
+              <div class="cm-num">${fn.toLocaleString()}</div>
+              <div class="cm-desc">Predicted ${unempLabel}, actually Employed (${((fn / total) * 100).toFixed(1)}%). Safer over-cautious counseling flag.</div>
+            </div>
+          </div>
+
+          <div class="solved-bars">
+            <div class="solved-item">
+              <div class="solved-top">
+                <span class="solved-title">Overall Accuracy</span>
+                <span class="solved-val">${m.accuracy}%</span>
+              </div>
+              <div class="bar-track" style="height:9px;"><div class="bar-fill-emp" style="width:${m.accuracy}%;"></div></div>
+              <div class="solved-explain"><strong>${correct.toLocaleString()}</strong> correct predictions (<code>${tp.toLocaleString()} + ${tn.toLocaleString()}</code>) out of <strong>${total.toLocaleString()}</strong> unseen graduates.</div>
+            </div>
+            <div class="solved-item">
+              <div class="solved-top">
+                <span class="solved-title">Precision (Reliability of "Employed" Predictions)</span>
+                <span class="solved-val">${m.precision}%</span>
+              </div>
+              <div class="bar-track" style="height:9px;"><div class="bar-fill-emp" style="width:${m.precision}%;"></div></div>
+              <div class="solved-explain">Out of <strong>${predPos.toLocaleString()}</strong> graduates predicted Employed, <strong>${tp.toLocaleString()}</strong> were truly employed (only <strong>${fp.toLocaleString()}</strong> false alarms).</div>
+            </div>
+            <div class="solved-item">
+              <div class="solved-top">
+                <span class="solved-title">Recall (Detection of Actually Employed Graduates)</span>
+                <span class="solved-val">${m.recall}%</span>
+              </div>
+              <div class="bar-track" style="height:9px;"><div class="bar-fill-emp" style="width:${m.recall}%;"></div></div>
+              <div class="solved-explain">Out of <strong>${actPos.toLocaleString()}</strong> actually employed graduates, the model correctly captured <strong>${tp.toLocaleString()}</strong>.</div>
+            </div>
+            <div class="solved-item">
+              <div class="solved-top">
+                <span class="solved-title">F1-Score (Balanced Precision &amp; Recall)</span>
+                <span class="solved-val">${m.f1_score}%</span>
+              </div>
+              <div class="bar-track" style="height:9px;"><div class="bar-fill-emp" style="width:${m.f1_score}%;"></div></div>
+              <div class="solved-explain">Harmonic balance between Precision (<strong>${m.precision}%</strong>) and Recall (<strong>${m.recall}%</strong>).</div>
+            </div>
+          </div>
+        </div>
+
+        <details class="math-details">
+          <summary>Show Formal Equations &amp; Gini Split Reference (Optional)</summary>
+          <div class="formula-grid">
+            <div class="formula-card">
+              <h4>Accuracy &amp; F1-Score</h4>
+              <div class="math-box"><span>Accuracy =</span><span class="frac"><span class="num">${tp.toLocaleString()} + ${tn.toLocaleString()}</span><span class="den">${total.toLocaleString()}</span></span><span class="math-result">= ${m.accuracy}%</span></div>
+              <div class="math-box"><span>F1 = 2 &times;</span><span class="frac"><span class="num">${(m.precision / 100).toFixed(4)} &times; ${(m.recall / 100).toFixed(4)}</span><span class="den">${(m.precision / 100).toFixed(4)} + ${(m.recall / 100).toFixed(4)}</span></span><span class="math-result">= ${m.f1_score}%</span></div>
+            </div>
+            <div class="formula-card">
+              <h4>Gini Impurity &amp; 30-Tree Voting</h4>
+              <p>Each tree splits nodes to minimize Gini Impurity <code>G = 1 &minus; (p<sub>1</sub><sup>2</sup> + p<sub>0</sub><sup>2</sup>)</code>, and the forest averages all <code>T = 30</code> trees:</p>
+              <div class="math-box"><span>P(Employed | x) =</span><span class="frac"><span class="num">1</span><span class="den">30</span></span><span>&sum;<sub>t=1..30</sub> P<sub>t</sub>(Employed | x)</span></div>
+            </div>
+          </div>
+        </details>
+      `;
+    }
+
+    function formatSplit(col, t) {
+      if (col === "Education_Level_Encoded") {
+        if (t <= 1.6) return { title: "Education: Diploma?", left: "Yes (Diploma)", right: "No (Bachelor's+)" };
+        if (t <= 2.6) return { title: "Education \u2264 Bachelor's?", left: "Yes (Diploma / BS)", right: "No (Master's / PhD)" };
+        return { title: "Education \u2264 Master's?", left: "Yes (\u2264 Master's)", right: "No (PhD)" };
+      }
+      if (col === "Language_Proficiency_Encoded") {
+        if (t <= 1.6) return { title: "Language: Basic?", left: "Yes (Basic)", right: "No (Interm.+)" };
+        if (t <= 2.6) return { title: "Language \u2264 Interm.?", left: "Yes (Basic / Interm.)", right: "No (Adv. / Fluent)" };
+        return { title: "Language \u2264 Advanced?", left: "Yes (\u2264 Advanced)", right: "No (Fluent)" };
+      }
+      if (col === "University_Ranking_Encoded") {
+        if (t <= 1.6) return { title: "Uni Ranking: Low?", left: "Yes (Low)", right: "No (Med / High)" };
+        return { title: "Uni Ranking \u2264 Med?", left: "Yes (Low / Med)", right: "No (High)" };
+      }
+      if (col === "Internship_Encoded") {
+        return { title: "Has Internship?", left: "No Internship", right: "Yes (Completed)" };
+      }
+      if (col.startsWith("Field_of_Study_")) {
+        const fld = col.replace("Field_of_Study_", "");
+        return { title: `Field = ${fld}?`, left: "No (Other)", right: `Yes (${fld})` };
+      }
+      if (col === "GPA") {
+        return { title: `GPA \u2264 ${t.toFixed(2)}?`, left: `\u2264 ${t.toFixed(2)}`, right: `> ${t.toFixed(2)}` };
+      }
+      if (col === "Years_Since_Graduation") {
+        const cut = Math.floor(t);
+        return { title: `Years Grad. \u2264 ${cut}?`, left: `\u2264 ${cut} yrs`, right: `\u2265 ${cut + 1} yrs` };
+      }
+      if (col === "Age") {
+        const cut = Math.floor(t);
+        return { title: `Age \u2264 ${cut}?`, left: `\u2264 ${cut}`, right: `\u2265 ${cut + 1}` };
+      }
+      return { title: `${col} \u2264 ${t}`, left: `\u2264 ${t}`, right: `> ${t}` };
+    }
+
+    function syncTreeDropdown() {
+      const bundle = allModels[currentMode];
+      const sel = document.getElementById("tree-idx-select");
+      if (!bundle || !sel) return;
+      const prevVal = sel.value || "0";
+      sel.innerHTML = bundle.trees.map((_, idx) => {
+        let suffix = "";
+        if (lastPredResult && lastPredResult.perTreeProbs[idx] !== undefined) {
+          const pct = (lastPredResult.perTreeProbs[idx] * 100).toFixed(1);
+          const lbl = lastPredResult.perTreeProbs[idx] >= 0.5 ? "Employed" : "Unemployed";
+          suffix = ` — ${lbl} (${pct}%)`;
+        }
+        return `<option value="${idx}">Tree #${idx + 1}${suffix}</option>`;
+      }).join("");
+      sel.value = Number(prevVal) < bundle.trees.length ? prevVal : "0";
+    }
+
+    function renderDecisionTree() {
+      const bundle = allModels[currentMode];
+      if (!bundle) return;
+      const sel = document.getElementById("tree-idx-select");
+      if (!sel.options.length) syncTreeDropdown();
+      const treeIdx = Number(sel.value || 0);
+      const maxDepth = Number(document.getElementById("tree-depth-select").value || 3);
+      const tree = bundle.trees[treeIdx];
+      const cols = bundle.feature_columns;
+
+      // Trace active path for current user input vector
+      const activeNodes = new Set([0]);
+      const activeEdges = new Set();
+      let curr = 0;
+      let leafProb = tree.v[0];
+      if (lastVector.length === cols.length) {
+        while (tree.l[curr] !== -1) {
+          const goLeft = lastVector[tree.f[curr]] <= tree.t[curr];
+          const next = goLeft ? tree.l[curr] : tree.r[curr];
+          activeEdges.add(`${curr}->${next}`);
+          activeNodes.add(next);
+          curr = next;
+        }
+        leafProb = tree.v[curr];
+      }
+
+      const singlePct = (leafProb * 100).toFixed(1);
+      const singleLabel = leafProb >= 0.5 ? "Employed" : (currentMode === "filtered" ? "Unemployed" : "Not Employed");
+      const pillsEl = document.getElementById("dt-summary-pills");
+      if (lastPredResult) {
+        pillsEl.innerHTML = `
+          <span class="dt-pill active-pill">Tree #${treeIdx + 1} Path: ${singleLabel} (${singlePct}%)</span>
+          <span class="dt-pill">30-Tree Forest Vote: ${lastPredResult.votesEmp}/${lastPredResult.totalTrees} Employed (${lastPredResult.probEmp}%)</span>
+        `;
+      }
+
+      function buildNodeHTML(nodeIdx, depth, edgeLabel, isActiveEdge) {
+        const isLeaf = tree.l[nodeIdx] === -1;
+        const atCutoff = !isLeaf && depth >= maxDepth;
+        const pPct = (tree.v[nodeIdx] * 100).toFixed(1);
+        const isEmp = tree.v[nodeIdx] >= 0.5;
+        const isActive = activeNodes.has(nodeIdx);
+
+        let badge = depth === 0 ? "Root Split" : "Decision Split";
+        let cls = "dt-node";
+        let titleText = "";
+
+        if (isLeaf) {
+          badge = "Final Leaf";
+          cls += isEmp ? " leaf-emp" : " leaf-unemp";
+          titleText = isEmp ? "Predicts: Employed" : (currentMode === "filtered" ? "Predicts: Unemployed" : "Predicts: Not Employed");
+        } else if (atCutoff) {
+          badge = "Subtree Cutoff";
+          const sp = formatSplit(cols[tree.f[nodeIdx]], tree.t[nodeIdx]);
+          titleText = `${sp.title} (deeper splits hidden)`;
+        } else {
+          titleText = formatSplit(cols[tree.f[nodeIdx]], tree.t[nodeIdx]).title;
+        }
+        if (isActive) cls += " active-node";
+
+        const edgeHTML = edgeLabel
+          ? `<div><span class="dt-edge-lbl${isActiveEdge ? " active-edge" : ""}">${edgeLabel}</span></div>`
+          : "";
+
+        const cardHTML = `
+          <div class="${cls}">
+            <div class="dt-node-badges">
+              <span class="dt-badge">${badge}</span>
+              ${isActive ? '<span class="dt-active-tag">ACTIVE PATH</span>' : ""}
+            </div>
+            <div class="dt-q">${titleText}</div>
+            <div class="dt-prob">P(Employed): ${pPct}%</div>
+            <div class="dt-mini-track">
+              <div class="${isEmp ? "dt-mini-fill-emp" : "dt-mini-fill-unemp"}" style="width:${pPct}%;"></div>
+            </div>
+          </div>
+        `;
+
+        let childrenHTML = "";
+        if (!isLeaf && !atCutoff) {
+          const sp = formatSplit(cols[tree.f[nodeIdx]], tree.t[nodeIdx]);
+          const leftIdx = tree.l[nodeIdx];
+          const rightIdx = tree.r[nodeIdx];
+          childrenHTML = `
+            <ul>
+              ${buildNodeHTML(leftIdx, depth + 1, sp.left, activeEdges.has(`${nodeIdx}->${leftIdx}`))}
+              ${buildNodeHTML(rightIdx, depth + 1, sp.right, activeEdges.has(`${nodeIdx}->${rightIdx}`))}
+            </ul>
+          `;
+        }
+        return `<li>${edgeHTML}${cardHTML}${childrenHTML}</li>`;
+      }
+
+      document.getElementById("dt-tree-container").innerHTML = `<ul>${buildNodeHTML(0, 0, "", false)}</ul>`;
     }
 
     function renderInfo() {
@@ -1120,6 +1582,7 @@ flowchart LR
       `).join("");
 
       document.getElementById("analytics-chart").src = m.chart_url;
+      renderSolvedMetrics(m);
     }
 
     function applyPreset(level) {
@@ -1198,6 +1661,9 @@ flowchart LR
       if (!recs.length) recs.push("Career Ready: High employability probability! Focus on direct employer referrals and campus recruitment.");
 
       const out = predictRF(bundle, row);
+      lastVector = out.vec;
+      lastPredResult = out;
+
       const risk = out.probEmp >= 70
         ? "Low Risk (High Employability)"
         : (out.probEmp >= 45 ? "Moderate Risk (Needs Coaching)" : "High Risk (Early Intervention Needed)");
@@ -1212,7 +1678,17 @@ flowchart LR
       document.getElementById("prob-emp-bar").style.width = out.probEmp + "%";
       document.getElementById("prob-unemp-txt").textContent = out.probUnemp + "%";
       document.getElementById("prob-unemp-bar").style.width = out.probUnemp + "%";
+
+      const votesUnemp = out.totalTrees - out.votesEmp;
+      const votePct = Math.round((out.votesEmp / out.totalTrees) * 100);
+      document.getElementById("ensemble-vote-txt").textContent =
+        `${out.totalTrees}-Tree Ensemble Vote: ${out.votesEmp} Employed vs. ${votesUnemp} ${currentMode === "filtered" ? "Unemployed" : "Not Employed"}`;
+      document.getElementById("ensemble-vote-bar").style.width = votePct + "%";
+
       document.getElementById("recs-list").innerHTML = recs.map(r => `<li>${r}</li>`).join("");
+
+      syncTreeDropdown();
+      if (activeDiagram === "tree") renderDecisionTree();
     }
 
     init();
